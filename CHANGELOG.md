@@ -24,6 +24,12 @@
 - Added an opening that starts in black, lights a blue spark, and pulls back twice to reveal the exoskeleton and title menu.
 - Added an ignition whoosh, a skip control, and support for reduced motion. Browsers that require a gesture can play the whoosh through an intro button.
 
+### Electronic Liberation Front grade balance
+
+- Reweighted grades to 65 points for time, 23 for salvage, 7 for resets, and 5 for hits. Relaxed the course time targets.
+- Made B achievable through speed alone. A requires salvage from combat, and S and SS also require cleaner runs.
+- Added results-screen notes explaining the requirements for higher grades.
+
 ### Electronic Liberation Front run ratings
 
 - Added D, C, B, A, S, and SS grades based on course time, salvage collected, resets, and hits taken.

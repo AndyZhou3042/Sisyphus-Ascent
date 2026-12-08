@@ -2,21 +2,14 @@
 
 ## 2026-12-08
 
-### Electronic Liberation Front development prompts
+### Electronic Liberation Front
 
-Transcribed from the supplied screenshots in chronological order. These prompts document the development of the Electronic Liberation Front version.
-
-1. > Make it so that when the character is launching itself with rockets, he does damage to whatever he touches (as the idea of its body slamming)
-
-2. > can you add in a system that can store the player's run time / results? Incentivizing some speedrunning perhaps?
-
-3. > can you add 2 more levels seperate from the original, in the same three stage format with seperate leaderboard. Add a level select screen as well.
-
-4. > can you implement a key bind system so that players can bind whatever keys to the movements ?
-
-5. > i found a bug: when i bind my brake key to capslock i cant move anymore
-
-6. > make the default w/space as jump, shift as brake, boost as e or smth. j for attack is fine
+- Made rocket boosts damage enemies on contact, turning a launch into a body slam.
+- Added saved run times and results for speedrunning.
+- Added two three-stage courses, a level-select screen, and separate leaderboards for each course.
+- Added customizable key bindings.
+- Fixed a bug where binding Brake to Caps Lock could prevent movement.
+- Set W and Space to Jump, Shift to Brake, E to Boost, and J to Attack by default.
 
 ## 2026-11-24
 

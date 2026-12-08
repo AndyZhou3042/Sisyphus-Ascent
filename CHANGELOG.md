@@ -2,6 +2,12 @@
 
 ## 2026-12-08
 
+### Electronic Liberation Front uphill courses
+
+- Rebuilt all three courses so successive hills gain elevation and the camera follows the climb.
+- Raised the horizontal floating platforms to give players room to run beneath them and approach them with a jump and rocket boost.
+- Completed all three courses in automated playtests with enemies and traps active.
+
 ### Electronic Liberation Front terrain tuning
 
 - Steepened ground ramps and increased downhill acceleration so releasing movement causes a more noticeable slide.

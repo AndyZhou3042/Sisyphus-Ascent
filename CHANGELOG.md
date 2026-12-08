@@ -2,6 +2,12 @@
 
 ## 2026-12-08
 
+### Electronic Liberation Front required maneuvers
+
+- Grouped hoplites, turrets, and heavy sentinels in the ground patrol before the two maneuver lessons.
+- Added a required jump-boost onto a marked platform and introduced the drone during the approach.
+- Added a separate gate that opens only after an air slam from the platform onto the marked landing zone.
+
 ### Electronic Liberation Front prologue
 
 - Added The Blue Fire, a playable S.E.L.F. infiltration of Aurelian Private Security with a story briefing and in-level lessons for movement, combat, and enemy attacks.

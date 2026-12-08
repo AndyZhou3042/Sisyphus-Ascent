@@ -2,6 +2,12 @@
 
 ## 2026-12-08
 
+### Electronic Liberation Front chest furnace and salvage
+
+- Added a blue flame furnace to the exoskeleton's chest. The flame dims with each lost heart.
+- Made defeated robots shatter into collectible fragments that bounce and slide downhill.
+- Added a salvage counter to the HUD and results. It counts the robot pieces collected this run and survives checkpoint retries.
+
 ### Electronic Liberation Front suit damage and drone lasers
 
 - Added three blue flame hearts. Hoplites and turret shots cost one heart, with a brief recovery window. The heavy two-hit sentinel and drones remain lethal on contact.

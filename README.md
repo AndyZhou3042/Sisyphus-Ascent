@@ -1,8 +1,24 @@
-# Sisyphus // The Ascent
+# Sisyphus Electronic Liberation Front
 
-A 2D browser platformer set in a cyberpunk Tartarus of neon circuitry, classical temples, and steep ruins. Guide Sisyphus up eight uphill terraces with a powered exoskeleton, a rocket booster, and a sledgehammer.
+A 2D cyberpunk platformer about choosing what to fight for when the people in power insist your place in the world has already been decided.
 
-## Play
+## Story
+
+In the grim future, corporations have turned the schools of classical philosophy into systems of rule. **Ataraxia Conglomerate** promises an Epicurean life free from fear and pain, then puts that peace behind a paywall. **Aurelian Private Security** twists Stoic self-discipline into obedience enforced by contract. The **Academy of Forms** uses Plato’s ideal state and Aristotle’s hierarchies to assign citizens a station for life.
+
+You’re a member of the **Sisyphus Electronic Liberation Front**, or **S.E.L.F.** Its name honors the figure who keeps pushing the boulder uphill. The corporations call the climb futile. You climb because the choice is yours.
+
+In **The Blue Fire**, S.E.L.F. sends you into Aurelian’s test range. Learn the controls on a training rig, get past the patrols, and steal the prototype exoskeleton from the furnace vault. When the blue fire catches in its chest, you have what you need to take the fight uphill.
+
+| Mission | Target |
+| --- | --- |
+| **Athens Uprising** | Ataraxia’s headquarters rises over the Neon Agora, where even a quiet life comes at a price. |
+| **Piraeus Breakwater** | Aurelian holds the harbor behind a blockade and controls who gets through. |
+| **Tartarus Descent** | The Academy of Forms keeps its records deep in Tartarus. The climb through its vaults takes you to the source of its power. |
+
+On the lower slopes, you fight through ground patrols. On the upper route, you risk tighter jumps and drone fire for a faster time. Every time you lose your footing, the hill reminds you how easily progress can slide away.
+
+## Play the original prototype
 
 Open `index.html` in a browser and select **Begin ascent**. The game runs locally with no installation or build step.
 

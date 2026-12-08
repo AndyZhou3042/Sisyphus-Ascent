@@ -2,6 +2,10 @@
 
 ## 2026-12-08
 
+### Repository title and story
+
+- Updated the README to use the Sisyphus Electronic Liberation Front title and tell the story of S.E.L.F., the stolen exoskeleton, and the three factions.
+
 ### Electronic Liberation Front slam lesson tuning
 
 - Required players to jump from the lesson platform before using the midair slam.

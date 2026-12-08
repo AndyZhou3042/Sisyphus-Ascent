@@ -24,6 +24,10 @@
 - Added an opening that starts in black, lights a blue spark, and pulls back twice to reveal the exoskeleton and title menu.
 - Added an ignition whoosh, a skip control, and support for reduced motion. Browsers that require a gesture can play the whoosh through an intro button.
 
+### Electronic Liberation Front death counter
+
+- Renamed the player-facing reset count to deaths on the HUD, results, and records.
+
 ### Electronic Liberation Front time scoring curve
 
 - Extended time scoring to two minutes across all three courses. Runs at or beyond two minutes receive zero time points.

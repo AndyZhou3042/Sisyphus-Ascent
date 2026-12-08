@@ -2,14 +2,21 @@
 
 ## 2026-12-08
 
-### Electronic Liberation Front
+### MAJOR UPDATE: Electronic Liberation Front
 
 - Made rocket boosts damage enemies on contact, turning a launch into a body slam.
 - Added saved run times and results for speedrunning.
 - Added two three-stage courses, a level-select screen, and separate leaderboards for each course.
 - Added customizable key bindings.
 - Fixed a bug where binding Brake to Caps Lock could prevent movement.
-- Set W and Space to Jump, Shift to Brake, E to Boost, and J to Attack by default.
+
+
+
+## 2026-12-01
+
+### UI overhaul
+
+- Stylistic changes & making POV wider
 
 ## 2026-11-24
 

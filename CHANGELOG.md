@@ -2,6 +2,13 @@
 
 ## 2026-12-08
 
+### Electronic Liberation Front ground and sky routes
+
+- Redesigned all three courses with two routes. The lower hills offer shorter gaps and more ground combat, while the upper platforms reward tighter jumps with faster runs.
+- Put hoplites, sentinels, and minotaurs on the slopes and scattered harpy drones and spike strips through the sky route.
+- Tuned rocket boosts to recover sooner and carry more speed on the upper route. Kept downhill sliding and rocket rams on the slopes.
+- Cleared both routes on all three courses in automated playtests with hazards active.
+
 ### Electronic Liberation Front uphill courses
 
 - Rebuilt all three courses so successive hills gain elevation and the camera follows the climb.

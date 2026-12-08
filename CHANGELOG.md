@@ -2,6 +2,12 @@
 
 ## 2026-12-08
 
+### Electronic Liberation Front terrain tuning
+
+- Steepened ground ramps and increased downhill acceleration so releasing movement causes a more noticeable slide.
+- Leveled floating platforms so players can stop on them.
+- Verified rocket boosts from slanted ground in the browser and completed all three courses in automated playtests with hazards active.
+
 ### MAJOR UPDATE: Electronic Liberation Front
 
 - Made rocket boosts damage enemies on contact, turning a launch into a body slam.

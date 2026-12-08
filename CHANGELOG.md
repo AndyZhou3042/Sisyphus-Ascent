@@ -2,6 +2,11 @@
 
 ## 2026-12-08
 
+### Electronic Liberation Front opening cinematic
+
+- Added an opening that starts in black, lights a blue spark, and pulls back twice to reveal the exoskeleton and title menu.
+- Added an ignition whoosh, a skip control, and support for reduced motion. Browsers that require a gesture can play the whoosh through an intro button.
+
 ### Electronic Liberation Front run ratings
 
 - Added D, C, B, A, S, and SS grades based on course time, salvage collected, resets, and hits taken.

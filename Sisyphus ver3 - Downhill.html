@@ -1,0 +1,1736 @@
+<!doctype html>
+<html lang="en">
+
+<!--
+Development history
+
+2026-12-08 / Slam lesson timing and landing zone
+
+- Required a jump before the midair slam and widened the landing zone.
+
+2026-12-08 / Required prologue maneuvers
+
+- Grouped the ground patrol and moved the drone into a required jump-boost lesson.
+- Added a separate air-slam gate that opens only after landing on the marked pad from the lesson platform.
+
+2026-12-08 / The Blue Fire prologue
+
+- Added a story briefing and a playable Aurelian test range that teaches controls and enemy patterns.
+- Connected the vault escape and blue furnace ignition to the three main courses.
+
+2026-12-08 / Opening cinematic
+
+- Added a black-to-blue furnace ignition, a two-stage pullback, and a title menu reveal.
+- Added an optional ignition whoosh, a skip control, and reduced-motion support.
+
+2026-12-08 / Death counter wording
+
+- Renamed the player-facing reset count to deaths.
+
+2026-12-08 / More lenient time scoring
+
+- Extended the time scoring curve to two minutes and made the last few points harder to earn.
+- Set 60 seconds to 30 time points, 20 seconds to 60, and 18 seconds to 61.
+
+2026-12-08 / More accessible C and B grades
+
+- Lowered the C and B thresholds so salvage can make up for a slower clear.
+
+2026-12-08 / More lenient run grades
+
+- Put time first and salvage second, with smaller penalties for resets and hits.
+- Made B achievable through speed alone, required salvage for A, and reserved S grades for cleaner runs.
+
+2026-12-08 / Run ratings
+
+- Added D through SS grades using course time, collected salvage, resets, and hits taken.
+- Added a points breakdown to results and grades to saved run records.
+
+2026-12-08 / Chest furnace and robot salvage
+
+- Added a blue chest furnace that dims as suit hearts are lost.
+- Made destroyed robots scatter collectible fragments that bounce and slide downhill.
+- Added a salvage counter that persists through checkpoint retries and resets on a new run.
+
+2026-12-08 / Suit damage and drone lasers
+
+- Added three blue flame hearts and a brief recovery window for ordinary ground hits.
+- Added suit fragments that bounce and slide downhill, with a full crumble on defeat.
+- Gave drones a lethal violet laser with a dashed aim warning. Heavy ground units remain lethal.
+
+2026-12-08 / Ground and sky routes
+
+- Redesigned all three courses with a combat-focused lower slope and a faster, more technical chain of sky platforms.
+- Placed hoplites, sentinels, and minotaurs on the hills, with harpy drones and occasional spike strips above.
+- Let sky launches carry more speed and recover sooner, while keeping rocket rams available on the ground.
+
+2026-12-08 / Uphill courses
+
+- Made each successive hill climb higher and added vertical camera tracking.
+- Raised floating platforms to add headroom and tested rocket-assisted landings.
+
+2026-12-08 / Steeper hills and flat platforms
+
+- Increased ground ramp grades and downhill acceleration.
+- Leveled floating platforms so players can stop on them.
+- Kept rocket boost available from slanted ground.
+
+2026-12-08 / Electronic Liberation Front
+
+- Made rocket boosts damage enemies on contact, turning a launch into a body slam.
+- Added saved run times and results for speedrunning.
+- Added two three-stage courses, a level-select screen, and separate leaderboards for each course.
+- Added customizable key bindings.
+- Fixed a bug where binding Brake to Caps Lock could prevent movement.
+- Set W and Space to Jump, Shift to Brake, E to Boost, and J to Attack by default.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sisyphus Electrionic Liberation Front</title>
+<style>
+:root{color-scheme:dark;--ink:#110f20;--text:#f8e5c7;--muted:#c4b4c3;--accent:#64f3dc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 25%,#29213a,#100e19 70%);color:var(--text);font:14px ui-monospace,Consolas,monospace;padding:clamp(0px,2vw,28px)}
+main{width:min(1120px,100%);margin:auto}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#191429;border:1px solid #6d5062;box-shadow:0 22px 80px #080610;border-radius:8px;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:clamp(6px,1.2vw,14px) 2.5%;background:#131020eb;border-bottom:1px solid #695066;pointer-events:none;font-size:clamp(8px,1.25vw,13px)}
+.hud strong{display:block;letter-spacing:.06em;margin-bottom:3px;color:var(--accent)}
+.hud span{color:var(--muted)}
+.hud #salvage-count{color:#ffd18a;font-weight:700}
+.hud-readouts{text-align:right}
+.hud .clock{color:var(--text)}
+#suit-hearts{display:flex;gap:clamp(3px,.75vw,9px)}
+.suit-heart{position:relative;width:clamp(14px,2.6vw,29px);aspect-ratio:1;filter:drop-shadow(0 0 5px #39a7ff)}
+.suit-heart::before,.suit-heart::after{content:"";position:absolute;inset:0;display:block}
+.suit-heart::before{background:#369dff;clip-path:polygon(5% 55%,18% 23%,26% 43%,43% 6%,55% 29%,69% 0,76% 36%,88% 24%,96% 54%,85% 76%,50% 98%,16% 77%)}
+.suit-heart::after{background:linear-gradient(#e8fcff 8%,#75eaff 37%,#288eff 82%);clip-path:polygon(50% 47%,35% 33%,19% 34%,10% 49%,13% 65%,50% 95%,87% 65%,90% 49%,81% 34%,65% 33%)}
+.suit-heart.spent{filter:none}
+.suit-heart.spent::before{background:#272539}
+.suit-heart.spent::after{background:#47415d}
+.notice.tutorial{width:min(85%,650px);white-space:normal;line-height:1.45;border:1px solid #77c4f67a}
+.story-copy{max-width:54ch;margin:.65em auto;text-align:left;font-size:clamp(11px,1.45vw,15px);line-height:1.55;color:var(--text)}
+.notice{position:absolute;top:15%;left:50%;transform:translateX(-50%);padding:6px 11px;background:#131020dc;border-radius:3px;pointer-events:none;text-align:center;white-space:nowrap;font-size:clamp(9px,1.5vw,15px)}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#100d1aad;padding:5% 7%}
+.panel{width:min(100%,690px);max-height:100%;overflow:auto;background:#161223f5;border:1px solid color-mix(in srgb,var(--accent),#34233c 50%);border-top:3px solid var(--accent);padding:clamp(10px,2.4vw,29px);text-align:center;box-shadow:0 14px 55px #080610aa}
+[hidden]{display:none!important}
+h1,h2,p{margin:0} h1{font:bold clamp(28px,7vw,87px)/.92 Georgia,serif;letter-spacing:-.035em}
+.subtitle{font-weight:700;color:var(--accent);letter-spacing:.13em;margin:.65em 0 1.4em}
+h2{font:bold clamp(19px,4vw,38px)/1.03 Georgia,serif;margin-bottom:.7em}
+.small{color:var(--muted);font-size:clamp(9px,1.3vw,13px);line-height:1.5}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 14px;margin:10px auto 16px;color:var(--muted);font-size:clamp(9px,1.3vw,13px)}
+kbd{color:var(--text);font:inherit;font-weight:bold}
+button{color:var(--text);border:1px solid #705267;background:#2a2033;padding:.65em 1em;font:inherit;font-weight:700;cursor:pointer;border-radius:3px}
+button:hover,button:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:#101927;border-color:var(--accent)}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:16px}
+.course-list{display:grid;gap:6px;text-align:left}
+.course{display:grid;grid-template-columns:1fr auto;text-align:left;column-gap:10px;padding:8px 12px}
+.course[aria-pressed=true]{border-color:var(--accent);background:#34283f}
+.course span.detail{grid-column:1/-1;margin-top:3px}
+table{border-collapse:collapse;margin:0 auto;width:min(390px,100%);font-size:clamp(10px,1.45vw,15px)}
+td,th{padding:.32em .7em;border-bottom:1px solid #473750;text-align:right}
+tr:first-child td{color:var(--accent)}
+footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0 0;color:var(--muted);font-size:12px}
+footer button{padding:.33em .7em}
+.binding-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.binding-grid button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2em .8em;text-align:left}
+.binding-grid button[aria-pressed=true]{border-color:var(--accent);background:#34283f}
+.binding-grid kbd{color:var(--accent)}
+.binding-status{margin-top:8px;min-height:1.5em}
+.result-grade{display:inline-block;color:var(--accent);font:bold clamp(24px,5vw,48px)/1 Georgia,serif;margin:.15em 0}
+.result-time{font-size:clamp(17px,3.3vw,36px);color:var(--accent)}
+.opening{background:#000}
+body:has(main.opening){background:#000}
+.opening .stage{background:#000;border-color:transparent;box-shadow:none}
+.opening .hud,.opening .notice,.opening footer,.title-screen .hud,.title-screen .notice{visibility:hidden}
+.intro-actions{position:absolute;inset:auto 3% 5% auto;display:flex;gap:.5rem}
+.intro-actions button{background:#080d18e8;color:#cbe8ff;border-color:#2a4564;font-size:clamp(10px,1.4vw,14px)}
+.title-menu{justify-items:end;background:linear-gradient(90deg,transparent 22%,#0b10237d 56%,#0b1023df)}
+.title-menu .panel{width:min(100%,570px);background:#131324de;border-color:#567685;box-shadow:0 14px 60px #0507118a}
+.title-menu h1{color:#eff9ff;text-shadow:0 0 28px #346eaa81}
+.title-menu .subtitle{color:#93dbff}
+.title-menu .panel{animation:title-reveal .48s ease both}
+@keyframes title-reveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.title-menu .panel{animation:none}}
+@media(max-width:640px){.panel{font-size:10px}.stage{min-height:260px}.overlay{padding:5%}.hud{font-size:9px}.actions{margin-top:8px}.subtitle{margin-bottom:.7em}.controls{margin:5px auto 8px}}
+</style>
+<main class="opening" aria-label="Sisyphus Electrionic Liberation Front">
+  <div class="stage">
+    <canvas width="960" height="540" aria-label="Game field"></canvas>
+    <div class="hud"><div><strong id="district"></strong><span id="clock" class="clock"></span></div><div id="suit-hearts" role="img" aria-label="3 of 3 suit hearts"><span class="suit-heart"></span><span class="suit-heart"></span><span class="suit-heart"></span></div><div class="hud-readouts"><div id="boost"></div><div>SALVAGE <span id="salvage-count">0</span></div></div></div>
+    <div id="notice" class="notice" hidden></div>
+    <div id="overlay" class="overlay" hidden><div id="panel" class="panel"></div></div>
+    <div id="intro-actions" class="intro-actions" hidden>
+      <button id="intro-sound" type="button">Play whoosh</button>
+      <button id="skip-intro" type="button">Skip intro</button>
+    </div>
+  </div>
+  <footer><span id="control-hints"></span><button id="mute" type="button" aria-pressed="false">Sound on</button></footer>
+</main>
+<script>
+const COURSES = [
+  {"key":"athens","name":"Athens Uprising","sections":[[0,"01 / THE NEON AGORA",[86,246,226]],[2154,"02 / AQUEDUCT GRID",[164,158,255]],[4250,"03 / TEMPLE FOUNDRY",[255,184,103]]],"terrain":[[0,470,660,100],[715,470,610,100],[1389,470,695,100],[2154,470,600,100],[2814,470,680,100],[3570,470,620,100],[4250,470,710,100],[5022,470,650,100],[5726,470,700,100],[270,344,188,21],[590,338,142,21],[897,331,156,21],[1201,344,188,21],[1521,338,142,21],[1828,331,156,21],[2132,344,188,21],[2452,328,128,21],[2744,338,184,21],[3072,342,150,21],[3402,328,128,21],[3694,338,184,21],[4022,342,150,21],[4352,328,115,21],[4655,335,165,21],[4972,341,130,21],[5278,328,115,21],[5581,335,165,21],[5898,341,130,21],[6204,328,115,21]],"spikes":[[1635,338,24],[3194,342,24],[4792,335,24]],"robots":[["hoplite",220,470,155,295],["hoplite",505,470,378,580],["hoplite",918,470,870,985],["sentinel",1179,470,0,0],["hoplite",1620,470,1544,1701],["minotaur",1908,470,1774,2014],["hoplite",2354,470,2309,2419],["hoplite",2599,470,2502,2674],["hoplite",3040,470,2969,3119],["sentinel",3348,470,0,0],["hoplite",3776,470,3725,3845],["minotaur",4014,470,3918,4120],["hoplite",4486,470,4405,4570],["hoplite",4805,470,4653,4880],["hoplite",5238,470,5177,5312],["sentinel",5526,470,0,0],["hoplite",5959,470,5881,6041],["minotaur",6076,470,6031,6141],["harpy",975,289,870,1080],["harpy",1906,289,1801,2011],["harpy",2836,296,2717,2955],["harpy",3786,296,3667,3905],["harpy",4737,293,4628,4847],["harpy",5663,293,5554,5773]],"checkpoints":[94,2231,4327],"exit":6314,"width":6426},
+  {"key":"piraeus","name":"Piraeus Breakwater","sections":[[0,"01 / CUSTOMS QUAY",[82,213,255]],[2072,"02 / CARGO CAUSEWAY",[131,244,191]],[4266,"03 / THE SEA WALL",[107,194,255]]],"terrain":[[0,470,690,100],[758,470,550,100],[1370,470,620,100],[2072,470,735,100],[2868,470,560,100],[3501,470,695,100],[4266,470,600,100],[4921,470,715,100],[5701,470,630,100],[270,342,170,21],[598,332,108,21],[898,338,180,21],[1244,342,170,21],[1572,332,108,21],[1872,338,180,21],[2218,344,176,21],[2568,326,112,21],[2896,334,150,21],[3206,344,176,21],[3556,326,112,21],[3884,334,150,21],[4194,344,176,21],[4544,324,105,21],[4871,338,174,21],[5200,340,145,21],[5540,324,105,21],[5867,338,174,21]],"spikes":[[1652,332,24],[3354,344,24],[5017,338,24]],"robots":[["hoplite",230,470,155,310],["hoplite",535,470,393,610],["hoplite",941,470,913,998],["sentinel",1162,470,0,0],["hoplite",1576,470,1525,1645],["minotaur",1814,470,1718,1920],["hoplite",2317,470,2227,2404],["hoplite",2652,470,2487,2727],["hoplite",3054,470,3023,3113],["sentinel",3282,470,0,0],["hoplite",3732,470,3656,3813],["minotaur",4020,470,3886,4126],["hoplite",4466,470,4421,4531],["hoplite",4711,470,4614,4786],["hoplite",5159,470,5076,5243],["sentinel",5490,470,0,0],["hoplite",5911,470,5856,5981],["minotaur",6016,470,5971,6081],["harpy",652,290,571,733],["harpy",1626,290,1545,1707],["harpy",2306,302,2191,2421],["harpy",2971,292,2869,3073],["harpy",3959,292,3857,4061],["harpy",4596,282,4517,4676],["harpy",5272,298,5173,5372],["harpy",5954,296,5840,6068]],"checkpoints":[94,2149,4343],"exit":6219,"width":6331},
+  {"key":"tartarus","name":"Tartarus Descent","sections":[[0,"01 / THE BRONZE GATE",[255,146,102]],[2203,"02 / ASHEN VIADUCT",[255,116,150]],[4380,"03 / TITAN VAULT",[255,193,108]]],"terrain":[[0,470,610,100],[680,470,715,100],[1476,470,665,100],[2203,470,570,100],[2851,470,745,100],[3661,470,635,100],[4380,470,710,100],[5158,470,610,100],[5843,470,710,100],[270,340,151,21],[606,327,116,21],[936,336,160,21],[1266,340,151,21],[1602,327,116,21],[1932,336,160,21],[2262,340,145,21],[2615,324,104,21],[2954,334,153,21],[3283,340,145,21],[3636,324,104,21],[3975,334,153,21],[4304,340,145,21],[4657,324,102,21],[5001,332,167,21],[5356,338,119,21],[5699,324,102,21],[6043,332,167,21]],"spikes":[[1690,327,24],[3400,340,24],[5140,332,24]],"robots":[["hoplite",203,470,155,270],["hoplite",455,470,353,530],["hoplite",918,470,835,1002],["sentinel",1249,470,0,0],["hoplite",1697,470,1631,1773],["minotaur",1965,470,1846,2071],["hoplite",2393,470,2358,2453],["hoplite",2618,470,2536,2693],["hoplite",3099,470,3006,3188],["sentinel",3450,470,0,0],["hoplite",3872,470,3816,3943],["minotaur",4120,470,4016,4226],["hoplite",4616,470,4535,4700],["hoplite",4935,470,4783,5010],["hoplite",5361,470,5313,5428],["sentinel",5622,470,0,0],["hoplite",6079,470,5998,6163],["minotaur",6198,470,6153,6263],["harpy",1341,298,1239,1444],["harpy",2012,294,1905,2119],["harpy",2667,282,2588,2746],["harpy",3355,298,3256,3455],["harpy",4051,292,3948,4155],["harpy",4708,282,4630,4786],["harpy",5415,296,5329,5502],["harpy",6126,290,6016,6237]],"checkpoints":[94,2280,4457],"exit":6441,"width":6553}
+];
+const PROLOGUE = COURSES.length;
+const TRAINING = {platform:1980, jumpGate:2184, slamGate:2368, padLeft:2020,padRight:2360};
+COURSES.push({
+    key:"prologue",name:"Prologue · The Blue Fire",tutorial:true,width:3180,exit:3070,
+    sections:[
+        [0,"01 / AURELIAN SERVICE ACCESS",[115,204,245]],
+        [687,"02 / SECURITY TEST RANGE",[255,172,114]],
+        [1510,"03 / FURNACE VAULT",[113,210,255]],
+    ],
+    checkpoints:[94,764,1587],
+    terrain:[
+        [0,470,630,100],[687,470,753,100],[1510,470,862,100],[2440,470,740,100],
+        [1980,337,196,21],
+    ],
+    spikes:[],
+    robots:[
+        ["hoplite",900,470,863,976],
+        ["sentinel",1120,470,0,0],
+        ["minotaur",1320,470,1240,1380],
+        ["harpy",2147,295,2095,2220],
+        ["hoplite",2605,470,2570,2665],
+    ],
+});
+const COURSE_FACTIONS = {
+    athens:"Ataraxia Conglomerate",
+    piraeus:"Aurelian Private Security",
+    tartarus:"Academy of Forms",
+};
+const ROBOT_TYPES = {"hoplite": [32, 38, 1, [255, 147, 113]], "sentinel": [35, 28, 1, [255, 100, 153]], "harpy": [42, 24, 1, [168, 164, 255]], "minotaur": [54, 53, 2, [255, 177, 87]]};
+</script>
+<script>
+"use strict";
+const W = 960, H = 540, DT = 1 / 120;
+const SWING = .38, WINDUP = .145, STRIKE = .115;
+const SUIT_HEARTS = 3;
+const CYAN = [86,246,226], GOLD = [255,184,103], PINK = [255,98,146], CREAM = [247,231,199];
+const color = rgb => `rgb(${rgb.join(",")})`;
+const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo,value));
+const toward = (value, target, step) => value > target ? Math.max(target,value-step) : Math.min(target,value+step);
+const timed = ticks => {
+    const ms = Math.round(ticks * 1000 / 120);
+    return `${Math.floor(ms / 60000)}:${(ms % 60000 / 1000).toFixed(3).padStart(6,"0")}`;
+};
+const deathLabel = count => count===1 ? "1 death" : count+" deaths";
+const delta = ticks => `${ticks < 0 ? "−" : "+"}${Math.abs(ticks * DT).toFixed(3)}s`;
+
+class Rect {
+    constructor(x,y,w,h) { Object.assign(this,{x,y,w,h}); }
+    get right() { return this.x + this.w; }
+    get bottom() { return this.y + this.h; }
+    get cx() { return this.x + Math.floor(this.w/2); }
+    get cy() { return this.y + Math.floor(this.h/2); }
+    overlaps(other) {
+        return this.x < other.right && this.right > other.x && this.y < other.bottom && this.bottom > other.y;
+    }
+    contains(x,y) { return x >= this.x && x < this.right && y >= this.y && y < this.bottom; }
+    inflate(x,y) { return new Rect(this.x-Math.trunc(x/2),this.y-Math.trunc(y/2),this.w+x,this.h+y); }
+    clips(x,y,endX,endY) {
+        if (this.contains(x,y) || this.contains(endX,endY)) return true;
+        let low = 0, high = 1;
+        for (const [dist, offset] of [
+            [x-endX,x-this.x],[endX-x,this.right-x],
+            [y-endY,y-this.y],[endY-y,this.bottom-y]
+        ]) {
+            if (dist < 0) low = Math.max(low,offset/dist);
+            else if (dist > 0) high = Math.min(high,offset/dist);
+            else if (offset < 0) return false;
+            if (low > high) return false;
+        }
+        return true;
+    }
+}
+
+class Ramp extends Rect {
+    constructor(x,y,w,h,grade=0,sourceY=y) {
+        super(x,y,w,h);
+        this.grade = grade;
+        this.sourceY = sourceY;
+    }
+    topAt(x) { return this.y + (clamp(x,this.x,this.right)-this.cx)*this.grade; }
+    clips(x,y,endX,endY) {
+        return super.clips(x,y-(x-this.cx)*this.grade,endX,endY-(endX-this.cx)*this.grade);
+    }
+    supports(box) { return box.right > this.x && box.x < this.right; }
+}
+
+class Pilot {
+    constructor(x,support) {
+        const y = support ? support.topAt(x+15)-41 : 429;
+        this.box = new Rect(x,Math.round(y),30,41);
+        Object.assign(this,{x,y,support,launchSupport:support,vx:0,vy:0,face:1,swingFace:1,grounded:Boolean(support),grace:0,queue:0,
+            boost:0,boostLock:0,airBoost:true,swing:0,slam:false,hearts:SUIT_HEARTS,hitGrace:0});
+        this.boostHits = new Set();
+        this.jumped = this.jumpBoosted = false;
+        this.ramContact = new Set();
+        this.swingHits = new Set();
+    }
+    update(game,move,brake,jump,thrust,attack,down) {
+        const b = this.box;
+        this.queue = Math.max(0,(jump ? .13 : this.queue)-DT);
+        this.grace = this.grounded ? .095 : Math.max(0,this.grace-DT);
+        this.boostLock = Math.max(0,this.boostLock-DT);
+        this.boost = Math.max(0,this.boost-DT);
+        this.hitGrace = Math.max(0,this.hitGrace-DT);
+        if (move) this.face = move;
+        if (thrust && !brake && !this.boostLock && this.airBoost) {
+            const direction = move || (Math.abs(this.vx)>35 ? Math.sign(this.vx) : this.face);
+            this.face = direction;
+            const fromSlope = this.launchSupport?.grade<0;
+            this.vx = direction*clamp(this.vx*direction+245,590,fromSlope ? 650 : 840);
+            this.boost = .23;
+            this.boostLock = fromSlope ? 1.05 : .49;
+            this.boostHits.clear();
+            this.airBoost = false;
+            if (!this.grounded) {
+                this.vy = Math.min(this.vy,25);
+                if (this.jumped) this.jumpBoosted = true;
+            }
+            game.sound("boost");
+        }
+        if (this.queue && this.grace && !this.slam) {
+            this.vy = -595;
+            this.jumped = true;
+            this.jumpBoosted = this.boost>0;
+            this.grounded = false;
+            this.queue = this.grace = 0;
+            game.burst(b.cx,b.bottom,CYAN,10,130);
+            game.sound("jump");
+        }
+        this.swing = Math.max(0,this.swing-DT);
+        if (attack && !this.swing && !this.slam) {
+            if (down && !this.grounded) {
+                this.slam = true;
+                this.vy = Math.max(520,this.vy);
+                this.boost = 0;
+            } else {
+                this.swing = SWING;
+                this.swingFace = this.face;
+                this.swingHits.clear();
+            }
+            game.sound("swing");
+        }
+        if (brake) {
+            this.vx = toward(this.vx,0,(this.grounded ? 2220 : 1300)*DT);
+            this.boost = 0;
+        } else if (this.boost) {
+            if (Math.random()<.8) {
+                const direction = Math.sign(this.vx);
+                game.burst(b.cx-direction*14,b.cy+10,Math.random()<.5 ? CYAN : GOLD,2,125,-direction*230);
+            }
+        } else if (move) {
+            const same = this.vx*move>=0;
+            const climbing = this.grounded && this.support.grade*move<0;
+            const limit = same ? (climbing ? 310 : 465) : 0;
+            let acceleration = this.grounded ? 1210 : 720;
+            if (!same) acceleration *= .68;
+            if (this.swing > SWING-WINDUP) acceleration *= .63;
+            this.vx = toward(this.vx,move*limit,(same && Math.abs(this.vx)>limit ? (climbing ? 850 : 420) : acceleration)*DT);
+        } else if (this.grounded) {
+            const downhill = this.support.grade;
+            if (downhill) this.vx += (downhill*1800-this.vx*2.8)*DT;
+            else this.vx = toward(this.vx,0,355*DT);
+        } else {
+            this.vx = toward(this.vx,0,90*DT);
+        }
+        const oldCenter = b.cx;
+        const oldFeet = this.y+b.h;
+        const bound = game.tutorialGate ?? game.course.width;
+        const nextX = this.x+this.vx*DT;
+        this.x = clamp(nextX,-b.w-2,bound-b.w);
+        if (game.tutorialGate && this.x<nextX) this.vx=0;
+        b.x = Math.round(this.x);
+        for (const block of game.blocks) {
+            if (!block.supports(b) || block === this.support) continue;
+            const top = block.topAt(b.cx);
+            if (oldFeet <= top+5 || this.y >= top+block.h) continue;
+            if (this.vx>0 && oldCenter<block.x) b.x = block.x-b.w;
+            else if (this.vx<0 && oldCenter>block.right) b.x = block.right;
+            else continue;
+            this.x = b.x;
+            this.vx = this.boost = 0;
+        }
+
+        const wasGrounded = this.grounded;
+        const fall = this.boost ? 510 : this.slam ? 2400 : 1570;
+        this.vy = Math.min(this.vy+fall*DT,1020);
+        const nextY = this.y+this.vy*DT;
+        const previousSupport = this.support;
+        let landing = null;
+        let landingTop = Infinity;
+        let ceiling = -Infinity;
+        for (const block of game.blocks) {
+            if (!block.supports(b)) continue;
+            const top = block.topAt(b.cx);
+            const bottom = top+block.h;
+            if (this.vy>0 && ((wasGrounded && block===previousSupport) ||
+                (oldFeet<=block.topAt(oldCenter)+.01 && nextY+b.h>=top))) {
+                if (top<landingTop) {
+                    landing = block;
+                    landingTop = top;
+                }
+            } else if (this.vy<0 && this.y>=block.topAt(oldCenter)+block.h-.01 && nextY<=bottom) {
+                ceiling = Math.max(ceiling,bottom);
+            }
+        }
+        this.support = landing;
+        this.grounded = Boolean(landing);
+        this.y = landing ? landingTop-b.h : Math.max(nextY,ceiling);
+        b.y = Math.round(this.y);
+        if (landing) {
+            if (game.course.tutorial && !wasGrounded) game.trainLanding(this,landing);
+            this.jumped = this.jumpBoosted = false;
+            if (!landing.grade && this.launchSupport?.grade<0) this.boostLock = Math.min(this.boostLock,.2);
+            this.launchSupport = landing;
+            this.airBoost = true;
+            if (!wasGrounded && (this.vy>540 || this.slam)) game.burst(b.cx,b.bottom-2,GOLD,13,165);
+            this.vy = 0;
+            if (this.slam) {
+                this.slam = false;
+                this.swingHits.clear();
+                game.hammer(new Rect(b.cx-110,b.bottom-55,220,64),this.swingHits);
+                game.shake = .22;
+                game.rings.push({x:b.cx,y:b.bottom,life:.28});
+                game.sound("impact");
+            }
+        } else if (ceiling>-Infinity) this.vy = 0;
+        const age = SWING-this.swing;
+        if (this.swing && age>=WINDUP && age<WINDUP+STRIKE) {
+            game.hammer(new Rect(b.cx-(this.swingFace<0 ? 92 : 8),b.y-24,100,71),this.swingHits);
+        }
+    }
+}
+
+const ROBOT_ATTACK = {hoplite:[115,38,.32],sentinel:[390,100,.58],harpy:[295,104,.52],minotaur:[285,63,.56]};
+class Robot {
+    constructor(kind,x,y,lo,hi) {
+        const [w,h,hp,tint] = ROBOT_TYPES[kind];
+        this.box = new Rect(x-Math.floor(w/2),y-h,w,h);
+        if (kind==="harpy") this.box.y = y-Math.floor(h/2);
+        Object.assign(this,{kind,x,originY:y,lo,hi,hp,tint,face:kind==="harpy" ? 1 : -1,
+            state:"roam",timer:0,cooldown:.28,flash:0,phase:x*.037});
+    }
+    fire(game,targetX,targetY,speed,offset) {
+        const x = this.box.cx+this.face*10, y = this.box.cy+offset;
+        const dx = targetX-x, dy = targetY-y, distance = Math.hypot(dx,dy);
+        game.bolts.push({x,y,vx:distance ? dx*speed/distance : speed,vy:distance ? dy*speed/distance : 0,life:2});
+        game.sound("shot");
+    }
+    update(game) {
+        const p = game.pilot.box;
+        const dx = p.cx-this.x, dy = p.cy-this.box.cy, kind = this.kind;
+        this.cooldown = Math.max(0,this.cooldown-DT);
+        this.flash = Math.max(0,this.flash-DT);
+        this.timer = Math.max(0,this.timer-DT);
+        this.phase += DT*4;
+        if (this.state==="aim" && !this.timer) {
+            if (kind==="minotaur" || kind==="hoplite") {
+                this.state = kind==="minotaur" ? "charge" : "lunge";
+                this.timer = kind==="minotaur" ? .49 : .22;
+            } else if (kind==="harpy") {
+                this.state = "laser";
+                this.timer = .22;
+                game.sound("laser");
+            } else {
+                this.fire(game,...this.target,500,-4);
+                this.fire(game,this.target[0],this.target[1]-57,465,-4);
+                this.state = "roam";
+                this.cooldown = 1.12;
+            }
+        }
+        if (this.state==="laser" && !this.timer) {
+            this.state = "roam";
+            this.cooldown = 1.18;
+        }
+        if (this.state==="lunge" || this.state==="charge") {
+            if (!this.timer) {
+                this.state = "roam";
+                this.cooldown = .95;
+            } else {
+                this.x = clamp(this.x+this.face*(kind==="minotaur" ? 448 : 245)*DT,this.lo,this.hi);
+            }
+        } else if (this.state==="roam") {
+            const [radius,height,delay] = ROBOT_ATTACK[kind];
+            if (Math.abs(dx)<radius && Math.abs(dy)<height && !this.cooldown) {
+                this.face = dx>=0 ? 1 : -1;
+                this.timer = delay;
+                this.state = "aim";
+                this.target = [p.cx,p.cy];
+                if (kind==="harpy") this.beam = game.traceLaser(this.box.cx,this.box.cy,...this.target);
+            } else if (kind==="hoplite" || kind==="harpy") {
+                this.x += this.face*(kind==="hoplite" ? 61 : 101)*DT;
+                if (this.x<this.lo || this.x>this.hi) {
+                    this.x = clamp(this.x,this.lo,this.hi);
+                    this.face *= -1;
+                }
+            }
+        }
+        this.box.x = Math.round(this.x)-Math.floor(this.box.w/2);
+        if (kind==="harpy") {
+            if (this.state==="roam") this.box.y = Math.round(this.originY+22*Math.sin(this.phase))-Math.floor(this.box.h/2);
+        } else {
+            const support = game.surfaceAt(this.x,this.originY);
+            this.box.y = Math.round(support ? support.topAt(this.x) : this.originY)-this.box.h;
+        }
+    }
+    danger() {
+        if (this.kind==="hoplite" && this.state==="lunge") {
+            const box = this.box.inflate(34,-7);
+            box.x += this.face*12;
+            return box;
+        }
+        return this.box.inflate(-7,-5);
+    }
+}
+
+const RATING_POINTS = {time:65,salvage:23,resets:7,hits:5};
+const RATING_SALVAGE = 32;
+const GRADE_BANDS = [[96,"SS"],[89,"S"],[80,"A"],[43,"B"],[25,"C"],[0,"D"]];
+
+function timePoints(seconds) {
+    if (seconds>=60) return Math.round(30*clamp((120-seconds)/60,0,1));
+    if (seconds>=20) return Math.round(60-(seconds-20)*.75);
+    const fastBonus = Math.expm1((Math.max(0,seconds)-20)/10)/Math.expm1(-2);
+    return Math.round(60+(RATING_POINTS.time-60)*fastBonus);
+}
+
+function rateRun(run) {
+    if (![run.salvage,run.hits].every(n=>Number.isInteger(n) && n>=0)) return null;
+    const time = timePoints(run.ticks*DT);
+    const salvage = Math.round(RATING_POINTS.salvage*clamp(run.salvage/RATING_SALVAGE,0,1));
+    const resets = Math.max(0,RATING_POINTS.resets-run.deaths*3);
+    const hits = Math.max(0,RATING_POINTS.hits-run.hits);
+    const score = time+salvage+resets+hits;
+    let bandStart = 0;
+    let gradeNote = "";
+    if (run.salvage<8) {
+        bandStart = 3;
+        gradeNote = "A and above require at least 8 salvage.";
+    } else if (run.deaths>1 || run.hits>3) {
+        bandStart = 2;
+        gradeNote = "S requires at most 1 death and 3 hits.";
+    } else if (run.deaths || run.hits>1) {
+        bandStart = 1;
+        gradeNote = "SS requires no deaths and at most 1 hit.";
+    }
+    const grade = GRADE_BANDS.slice(bandStart).find(([minimum])=>score>=minimum)[1];
+    return {grade,score,time,salvage,resets,hits,gradeNote};
+}
+
+const rank = (a,b) => a.ticks-b.ticks || a.deaths-b.deaths;
+function recordBook(storage) {
+    const lists = new Map();
+    const unavailable = new Set();
+    return {
+        get(key) {
+            if (!lists.has(key)) {
+                let runs = [];
+                try {
+                    const stored = JSON.parse(storage().getItem("sisyphus.runs.v1."+key) || "[]");
+                    if (Array.isArray(stored)) runs = stored.filter(r=>r && Number.isInteger(r.ticks) && r.ticks>0 &&
+                        Number.isInteger(r.deaths) && r.deaths>=0 && Array.isArray(r.splits) && r.splits.length===2 &&
+                        r.splits.every(t=>Number.isInteger(t) && t>0 && t<=r.ticks));
+                } catch { unavailable.add(key); }
+                lists.set(key,runs.sort(rank));
+            }
+            return lists.get(key);
+        },
+        save(key,run) {
+            const runs = this.get(key);
+            runs.push(run);
+            runs.sort(rank);
+            try {
+                storage().setItem("sisyphus.runs.v1."+key,JSON.stringify(runs));
+                unavailable.delete(key);
+            } catch { unavailable.add(key); }
+        },
+        available(key) { return !unavailable.has(key); },
+    };
+}
+
+class Game {
+    constructor(records,sound=()=>{}) {
+        this.records = records;
+        this.sound = sound;
+        this.select(0,"title");
+    }
+    select(index,mode="select") {
+        this.index = (index+COURSES.length)%COURSES.length;
+        this.course = COURSES[this.index];
+        let nextBase = 470;
+        this.hills = this.course.terrain.filter(([, , , h])=>h>=70).sort((a,b)=>a[0]-b[0]).map(([x,y,w,h])=>{
+            const grade = -Math.min(.24,96/w);
+            const hill = new Ramp(x,nextBase+Math.floor(w/2)*grade,w,h,grade,y);
+            nextBase = hill.topAt(hill.right)-10;
+            return hill;
+        });
+        const ledges = this.course.terrain.filter(([, , , h])=>h<70).map(([x,y,w,h])=>{
+            const clearance = Math.max(128,470-y);
+            return new Ramp(x,this.baseAt(x+w)-clearance,w,h,0,y);
+        });
+        this.blocks = [...this.hills,...ledges];
+        this.spikes = this.course.spikes.flatMap(([x,y,w])=>{
+            const support = this.surfaceAt(x+w/2,y);
+            const teeth = [];
+            for (let left=x;left<x+w-6;left+=9) {
+                const top = support ? support.topAt(left+4) : y;
+                teeth.push(new Rect(left+2,top-13,6,13));
+            }
+            return teeth;
+        });
+        this.reset(mode);
+    }
+    surfaceAt(x,y) {
+        return this.blocks.find(block=>block.sourceY===y && x>=block.x && x<=block.right);
+    }
+    baseAt(x) {
+        const hill = this.hills.findLast(block=>block.x<=x) ?? this.hills[0];
+        if (x<=hill.right) return hill.topAt(x);
+        const next = this.hills.find(block=>block.x>x);
+        if (!next) return hill.topAt(x);
+        const fraction = (x-hill.right)/(next.x-hill.right);
+        return hill.topAt(hill.right)+(next.topAt(next.x)-hill.topAt(hill.right))*fraction;
+    }
+    reset(mode="playing") {
+        this.mode = mode;
+        this.checkpoint = this.deaths = this.ticks = this.salvage = this.hits = 0;
+        this.completedRun = null;
+        this.trainingStep = 0;
+        this.splits = [];
+        this.pace = this.records.get(this.course.key)[0];
+        this.finishNote = "";
+        this.respawn();
+    }
+    respawn() {
+        const x = this.course.checkpoints[this.checkpoint];
+        this.pilot = new Pilot(x,this.surfaceAt(x+15,470));
+        this.camera = Math.max(0,this.pilot.x-218);
+        this.cameraY = this.baseAt(x)-445;
+        this.fallBase = this.baseAt(x);
+        const start = this.course.sections[this.checkpoint][0];
+        this.robots = this.course.robots.filter(r=>r[1]>=start).map(r=>{
+            const robot = new Robot(...r);
+            const support = this.surfaceAt(robot.x,robot.originY);
+            if (robot.kind==="harpy") {
+                const ledge = this.surfaceAt(robot.x,robot.originY+42);
+                robot.originY = ledge ? ledge.topAt(robot.x)-42 : this.baseAt(robot.x)-165;
+                robot.box.y = Math.round(robot.originY)-Math.floor(robot.box.h/2);
+            } else if (support) robot.box.y = Math.round(support.topAt(robot.x))-robot.box.h;
+            return robot;
+        });
+        this.sparks = [];
+        this.debris = [];
+        this.rings = [];
+        this.bolts = [];
+        this.shake = this.dead = 0;
+        this.banner = this.deaths ? 0 : 2;
+    }
+    burst(x,y,tint,count,speed,bias=0) {
+        for (let i=0; i<count; i++) {
+            const angle = Math.random()*Math.PI*2, velocity = speed*(.3+Math.random()*.7);
+            this.sparks.push({x,y,tint,vx:Math.cos(angle)*velocity+bias,vy:Math.sin(angle)*velocity,life:.16+Math.random()*.29});
+        }
+    }
+    hit(robot) {
+        robot.hp--;
+        robot.flash = .14;
+        robot.state = "roam";
+        robot.cooldown = .48;
+        this.shake = Math.max(.13,this.shake);
+        this.burst(robot.box.cx,robot.box.cy,robot.tint,robot.hp ? 11 : 24,255);
+        if (!robot.hp) this.shedParts(robot.box,this.pilot.vx*.35,8,{salvage:true,tint:color(robot.tint)});
+        this.sound("impact");
+    }
+    breakBolt(bolt) {
+        bolt.life = 0;
+        this.burst(bolt.x,bolt.y,GOLD,7,100);
+    }
+    hammer(area,hits) {
+        for (const robot of this.robots) {
+            if (robot.hp && !hits.has(robot) && area.overlaps(robot.box)) {
+                hits.add(robot);
+                this.hit(robot);
+            }
+        }
+        for (const bolt of this.bolts) {
+            if (bolt.life && area.contains(bolt.x,bolt.y)) this.breakBolt(bolt);
+        }
+    }
+    traceLaser(x,y,targetX,targetY) {
+        const dx = targetX-x, dy = targetY-y;
+        const length = Math.hypot(dx,dy);
+        const vx = length ? dx/length : 1;
+        const vy = length ? dy/length : 0;
+        const blocked = distance => this.blocks.some(block=>block.clips(x,y,x+distance*vx,y+distance*vy));
+        let range = 425;
+        if (blocked(range)) {
+            let clear = 0;
+            for (let i=0;i<12;i++) {
+                const middle = (clear+range)/2;
+                if (blocked(middle)) range = middle;
+                else clear = middle;
+            }
+            range = clear;
+        }
+        return [x,y,x+range*vx,y+range*vy];
+    }
+    shedParts(box,vx,count,{broken=false,salvage=false,tint="#73e1ff"}={}) {
+        for (let i=0;i<count;i++) {
+            const large = broken && i<7;
+            this.debris.push({x:box.cx+(Math.random()-.5)*box.w*.75,y:box.y+box.h*(.2+Math.random()*.6),
+                vx:vx*.2+(Math.random()-.5)*210,vy:-55-Math.random()*145,
+                spin:(Math.random()-.5)*13,angle:Math.random()*Math.PI,
+                size:large ? 9+Math.random()*7 : 4+Math.random()*6,
+                tint:i%3===0 ? tint : i%3===1 ? "#d3c2bc" : "#536d86",support:null,
+                salvage,pickupDelay:.22});
+        }
+    }
+    collectSalvage() {
+        const pickup = this.pilot.box.inflate(20,16);
+        const before = this.debris.length;
+        this.debris = this.debris.filter(part=>!part.salvage || part.pickupDelay>0 ||
+            !pickup.contains(part.x,part.y));
+        const collected = before-this.debris.length;
+        if (collected) {
+            this.salvage += collected;
+            this.sound("salvage");
+        }
+    }
+    moveDebris() {
+        for (const part of this.debris) {
+            part.pickupDelay -= DT;
+            const oldX = part.x, oldY = part.y;
+            const radius = part.size*.3;
+            if (part.support) part.vx += (part.support.grade*1170-part.vx*2.6)*DT;
+            part.x += part.vx*DT;
+            part.angle += (part.support ? part.vx*.075 : part.spin)*DT;
+            if (part.support && part.x>=part.support.x && part.x<=part.support.right) {
+                part.y = part.support.topAt(part.x)-radius;
+                continue;
+            }
+            part.support = null;
+            part.vy += 850*DT;
+            part.y += part.vy*DT;
+            for (const block of this.blocks) {
+                if (part.x<block.x || part.x>block.right || part.vy<0) continue;
+                const top = block.topAt(part.x);
+                if (oldY+radius>block.topAt(oldX)+.01 || part.y+radius<top) continue;
+                part.y = top-radius;
+                if (part.vy>105) part.vy *= -.28;
+                else {
+                    part.vy = 0;
+                    part.support = block;
+                }
+                break;
+            }
+        }
+        this.debris = this.debris.filter(part=>part.y<this.baseAt(part.x)+240);
+    }
+    damage(sourceX) {
+        const p = this.pilot;
+        if (p.hitGrace || this.dead) return;
+        this.hits++;
+        p.hearts--;
+        if (!p.hearts) {
+            this.die();
+            return;
+        }
+        p.hitGrace = 1.05;
+        p.vx = (p.box.cx<sourceX ? -1 : 1)*145;
+        p.boost = 0;
+        this.shake = Math.max(.16,this.shake);
+        this.shedParts(p.box,p.vx,7);
+        this.burst(p.box.cx,p.box.cy,CYAN,15,180);
+        this.sound("crack");
+    }
+    die(fromHit=false) {
+        if (this.dead) return;
+        if (fromHit) this.hits++;
+        this.pilot.hearts = 0;
+        this.deaths++;
+        this.dead = 1.55;
+        this.shake = .27;
+        this.shedParts(this.pilot.box,this.pilot.vx,22,{broken:true});
+        this.burst(this.pilot.box.cx,this.pilot.box.cy,CYAN,37,300);
+        this.sound("death");
+    }
+    get tutorialGate() {
+        if (!this.course.tutorial || this.trainingStep===2) return null;
+        return this.trainingStep===0 ? TRAINING.jumpGate : TRAINING.slamGate;
+    }
+    trainLanding(pilot,landing) {
+        const onPlatform = landing.x===TRAINING.platform && !landing.grade;
+        const inPad = pilot.box.cx>=TRAINING.padLeft && pilot.box.cx<=TRAINING.padRight;
+        if (this.trainingStep===0 && onPlatform && pilot.jumpBoosted) {
+            this.trainingStep=1;
+            this.sound("checkpoint");
+        } else if (this.trainingStep===1 && pilot.launchSupport?.x===TRAINING.platform &&
+            pilot.launchSupport.grade===0 && pilot.jumped && pilot.slam && landing.grade<0 && inPad) {
+            this.trainingStep=2;
+            this.sound("checkpoint");
+        }
+    }
+    finish() {
+        if (this.course.tutorial) {
+            this.mode = "prologue-cleared";
+            return;
+        }
+        const key = this.course.key;
+        const previous = this.records.get(key);
+        const best = previous[0], clean = previous.find(r=>r.deaths===0);
+        const run = {ticks:this.ticks,deaths:this.deaths,salvage:this.salvage,hits:this.hits,splits:[...this.splits]};
+        this.completedRun = run;
+        this.records.save(key,run);
+        if (!this.records.available(key)) this.finishNote = "Record kept for this session";
+        else if (!best || rank(run,best)<0) this.finishNote = "New personal best";
+        else if (!run.deaths && (!clean || run.ticks<clean.ticks)) this.finishNote = "Best deathless time";
+        else if (this.pace) this.finishNote = `${delta(this.ticks-this.pace.ticks)} vs personal best`;
+        this.mode = "won";
+        this.sound("checkpoint");
+    }
+    update(move=0,brake=false,jump=false,boost=false,attack=false,down=false) {
+        if (this.mode!=="playing") return;
+        this.ticks++;
+        this.shake = Math.max(0,this.shake-DT);
+        this.banner = Math.max(0,this.banner-DT);
+        this.moveDebris();
+        for (const spark of this.sparks) {
+            spark.life -= DT;
+            spark.x += spark.vx*DT;
+            spark.y += spark.vy*DT;
+            spark.vy += 450*DT;
+        }
+        this.sparks = this.sparks.filter(s=>s.life>0);
+        for (const ring of this.rings) ring.life -= DT;
+        this.rings = this.rings.filter(r=>r.life>0);
+        if (this.dead) {
+            this.dead -= DT;
+            if (this.dead<=0) this.respawn();
+            return;
+        }
+        const p = this.pilot;
+        p.update(this,move,brake,jump,boost,attack,down);
+        this.collectSalvage();
+        const body = p.box, hurt = body.inflate(-8,-5);
+        for (const bot of this.robots) {
+            if (!bot.hp || Math.abs(bot.x-body.cx)>=560) continue;
+            bot.update(this);
+            if (!body.overlaps(bot.box)) p.ramContact.delete(bot);
+            else if (p.boost) {
+                if (!p.boostHits.has(bot)) {
+                    p.boostHits.add(bot);
+                    this.hit(bot);
+                }
+                if (bot.hp) p.ramContact.add(bot);
+            }
+            if (!bot.hp) continue;
+            if (bot.state==="laser" && hurt.inflate(8,8).clips(...bot.beam)) {
+                this.die(true);
+                return;
+            }
+            if (!p.ramContact.has(bot) && bot.danger().overlaps(hurt)) {
+                if (bot.kind==="minotaur" || bot.kind==="harpy") this.die(true);
+                else this.damage(bot.box.cx);
+                if (this.dead) return;
+            }
+        }
+        for (const bolt of this.bolts) {
+            if (!bolt.life) continue;
+            const oldX = Math.round(bolt.x), oldY = Math.round(bolt.y);
+            bolt.life = Math.max(0,bolt.life-DT);
+            bolt.x += bolt.vx*DT;
+            bolt.y += bolt.vy*DT;
+            const line = [oldX,oldY,Math.round(bolt.x),Math.round(bolt.y)];
+            if (this.blocks.some(b=>b.clips(...line))) {
+                bolt.life = 0;
+                this.burst(bolt.x,bolt.y,PINK,4,80);
+            } else if (p.boost && body.clips(...line)) this.breakBolt(bolt);
+            else if (hurt.inflate(8,8).clips(...line)) {
+                bolt.life = 0;
+                this.damage(oldX);
+                if (this.dead) return;
+            }
+        }
+        this.bolts = this.bolts.filter(b=>b.life);
+        if (p.grounded) this.fallBase = this.baseAt(body.cx);
+        const hitSpikes = this.spikes.some(s=>s.overlaps(body));
+        if (body.y>Math.max(this.fallBase,this.baseAt(body.cx))+190 || hitSpikes) {
+            this.die(hitSpikes);
+            return;
+        }
+        if (p.grounded) {
+            const pts = this.course.checkpoints;
+            while (this.checkpoint<pts.length-1 && body.cx>=pts[this.checkpoint+1]) {
+                this.checkpoint++;
+                this.splits.push(this.ticks);
+                this.banner = 2;
+                this.sound("checkpoint");
+            }
+            if (body.cx>=this.course.exit) this.finish();
+        }
+        const lead = clamp(p.vx*.19,-65,138);
+        const target = clamp(body.cx-322+lead,0,this.course.width-W);
+        this.camera += (target-this.camera)*.085;
+        const lookUp = Math.min(this.baseAt(body.cx)-445,body.y-170);
+        this.cameraY += (lookUp-this.cameraY)*.085;
+    }
+}
+</script>
+<script>
+"use strict";
+const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
+const $ = id => document.getElementById(id);
+const heartHud = $("suit-hearts");
+const heartIcons = [...heartHud.children];
+const salvageHud = $("salvage-count");
+let lastShownHearts, lastShownSalvage;
+const rect = (x,y,w,h,fill) => { ctx.fillStyle=fill; ctx.fillRect(x,y,w,h); };
+function polygon(points,fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    points.forEach(([x,y],i)=>i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    ctx.closePath();
+    ctx.fill();
+}
+function line(points,stroke,width=1) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    points.forEach(([x,y],i)=>i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    ctx.stroke();
+}
+function disk(x,y,r,fill) {
+    ctx.fillStyle=fill;
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fill();
+}
+const noise = n=>((Math.sin(n*78.233)*43758.5453)%1+1)%1;
+const palettes = {
+    athens:["#15132b","#8e4864","#ffae8a","#302342","#372940","#82647b"],
+    piraeus:["#0c2135","#245775","#8fe0da","#182c45","#233b52","#507990"],
+    tartarus:["#221220","#70363c","#ffac70","#412438","#542d40","#ac6466"],
+};
+function backdrop(game,cam,stage,accent) {
+    const p = palettes[game.course.key] ?? palettes.piraeus, time = game.ticks*DT;
+    const sky = ctx.createLinearGradient(0,0,0,500);
+    sky.addColorStop(0,p[0]); sky.addColorStop(1,p[1]);
+    rect(0,0,W,H,sky);
+    for (let n=0;n<100;n++) {
+        const x = (noise(n+223)*W+W-(cam*.10)%W)%W, y = noise(n+980)*300;
+        rect(x,y,n%4===0 ? 2 : 1,1,n%7===0 ? p[2] : "#a894a7");
+    }
+    disk(757,175,98,p[2]);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(757,175,98,0,Math.PI*2); ctx.clip();
+    for (let y=191;y<275;y+=8) rect(653,y,211,2+(y-191)*.065,p[1]);
+    ctx.restore();
+    for (let layer=0;layer<2;layer++) {
+        const speed = layer ? .27 : .17, spacing = layer ? 57 : 43, offset = cam*speed;
+        for (let i=Math.floor(offset/spacing)-1;i<(offset+W)/spacing+1;i++) {
+            const x = Math.round(i*spacing-offset), width = 25+noise(i+layer*30)*40;
+            const y = (layer?255:220)+noise(i+104+layer*99)*135;
+            rect(x,y,width,449-y,layer?p[3]:p[4]);
+            line([[x,y],[x+width,y]],p[5]);
+            if (noise(i+675)>.75) line([[x+13,y],[x+13,y-22],[x+18,y-22]],p[5]);
+            for (let u=6;u<width-4;u+=9) {
+                for (let v=9;v<432-y;v+=12) {
+                    const lit = noise(i*231+u*13+v);
+                    if (lit>.72) rect(x+u,y+v,3,2,lit>.94 ? p[2] : p[5]);
+                }
+            }
+        }
+    }
+    const spacing = 246, offset = cam*.48;
+    for (let i=Math.floor(offset/spacing)-1;i<(offset+W)/spacing+1;i++) {
+        const x = i*spacing-offset, y = 309+Math.floor(noise(i+6)*25);
+        if (game.course.key==="piraeus" && i%2===0) {
+            line([[x+25,440],[x+25,y-105],[x+196,y-105]],p[5],4);
+            line([[x+160,y-106],[x+160,y+7]],accent,1);
+            rect(x+140,y+7,40,13,p[3]);
+        }
+        if (stage===1) {
+            rect(x,y,225,11,p[3]);
+            line([[x,y],[x+225,y]],p[5],2);
+            for(let a=14;a<209;a+=67) {
+                ctx.beginPath();
+                ctx.strokeStyle=p[3];ctx.lineWidth=10;
+                ctx.moveTo(x+a,440);ctx.lineTo(x+a,y+54);
+                ctx.arc(x+a+26,y+54,26,Math.PI,0);
+                ctx.lineTo(x+a+52,440);ctx.stroke();
+            }
+        } else {
+            if (stage===2 || i%2===0) {
+                polygon([[x,y],[x+111,y-57],[x+222,y]],p[3]);
+                line([[x,y],[x+111,y-57],[x+222,y]],p[5],3);
+                line([[x+32,y-4],[x+111,y-45],[x+190,y-4]],p[5]);
+            }
+            rect(x,y,222,12,p[3]);
+            for(let col=17;col<216;col+=57) {
+                rect(x+col,y+12,16,437-y-12,p[3]);
+                rect(x+col-4,y+13,24,5,p[5]);
+                rect(x+col+4,y+23,2,437-y-23,p[5]);
+            }
+        }
+    }
+    rect(0,438,W,102,p[0]);
+    for (let n=0;n<21;n++) {
+        const x = (n*101+W-(cam*.67+time*19)%W)%W;
+        rect(x,450+n%7*12,24+n%4*17,2,p[5]);
+    }
+    ctx.globalAlpha=.36;
+    for (let n=0;n<33;n++) {
+        const x=(n*197+W-(cam*.75+time*96)%W)%W;
+        const y=(n*79+H+(time*(game.course.key==="tartarus" ? -104 : 178))%H)%H;
+        line([[x,y],[x-3,y+6]],p[2]);
+    }
+    ctx.globalAlpha=1;
+}
+function paintTerrain(game,cam) {
+    for (const b of game.blocks) {
+        const x = b.x-cam;
+        if (x+b.w<0 || x>W) continue;
+        const section = game.course.sections.findLast(s=>s[0]<=b.x);
+        ctx.save();
+        ctx.transform(1,b.grade,0,1,0,-(b.cx-cam)*b.grade);
+        rect(x,b.y,b.w,b.h,"#382b44");
+        rect(x,b.y,b.w,13,"#8f7181");
+        rect(x,b.y,b.w,4,"#e4c2a5");
+        rect(x+2,b.y+13,b.w-4,2,color(section[2]));
+        for(let u=x+8;u<x+b.w-17;u+=29) line([[u+5,b.y+5],[u,b.y+11]],"#604859");
+        for(let u=x+8;u<x+b.w-18;u+=60) {
+            line([[u,b.y+19],[u+18,b.y+19],[u+18,b.y+26],[u+7,b.y+26],[u+7,b.y+23],[u+13,b.y+23]],"#80617d");
+            if(b.h>70) {
+                rect(u+6,b.y+42,30,20,"#47394e");
+                rect(u+7,b.y+44,27,1,"#5e4863");
+            }
+        }
+        ctx.restore();
+    }
+    for (const tooth of game.spikes) {
+        const x=tooth.x-cam-2, y=tooth.bottom;
+        if (x+9<0 || x>W) continue;
+        rect(x,y-3,9,4,"#8a3858");
+        polygon([[x,y],[x+5,y-15],[x+9,y]],color(PINK));
+    }
+    game.course.checkpoints.slice(1).forEach((point,i)=>{
+        const x=point-cam, accent=i<game.checkpoint ? color(CYAN) : "#a697b5";
+        const base = game.baseAt(point);
+        rect(x-11,base-75,22,75,"#3e3654");
+        rect(x-8,base-70,16,4,accent);
+        rect(x-1,base-56,2,41,accent);
+        disk(x,base-61,4,accent);
+    });
+    const x=game.course.exit-cam;
+    const base=game.baseAt(game.course.exit);
+    if (x>-60 && x<W+60) {
+        rect(x-44,base-110,88,110,color(GOLD));
+        rect(x-41,base-107,82,107,"#19152a");
+        for(let j=-34;j<=36;j+=7) rect(x+j,base-88,2,84,"#5b687d");
+        ctx.fillStyle=color(GOLD);
+        ctx.font="bold 12px monospace";ctx.textAlign="center";ctx.fillText("EXIT",x,base-93);
+    }
+}
+function paintTraining(game,cam) {
+    if (game.trainingStep===2) return;
+    const gate=game.tutorialGate;
+    const x=gate-cam, ground=game.baseAt(gate);
+    if (x>=-8 && x<=W+8) {
+        line([[x,ground-620],[x,ground]],"#4b9ed66b",12);
+        line([[x,ground-620],[x,ground]],"#9bdfff",2);
+        for(let y=ground-12;y>ground-620;y-=24) disk(x,y,2,"#c8f4ff");
+    }
+    if (game.trainingStep===0) {
+        const platform=game.blocks.find(block=>block.x===TRAINING.platform);
+        const left=platform.x-cam, right=platform.right-cam, y=platform.y;
+        line([[left,y-2],[right,y-2]],"#73f0ff",4);
+        disk((left+right)/2,y-13,4,"#d2fdff");
+    } else {
+        const x1=TRAINING.padLeft, x2=TRAINING.padRight, center=(x1+x2)/2;
+        const y1=game.baseAt(x1), y2=game.baseAt(x2), y=game.baseAt(center);
+        line([[x1-cam,y1-2],[x2-cam,y2-2]],"#6ddef169",17);
+        line([[x1-cam,y1-2],[x2-cam,y2-2]],"#9efffb",3);
+        line([[center-cam-8,y-27],[center-cam,y-18],[center-cam+8,y-27]],"#cafbff",3);
+    }
+}
+function paintRobot(bot,cam) {
+    const b=bot.box, x=b.cx-cam, y=b.cy, tint=color(bot.flash ? CREAM : bot.tint);
+    const metal = "#65546f";
+    if (bot.state==="aim") {
+        rect(x-18,b.y-13,36,5,"#1a1225");
+        rect(x-16,b.y-12,32*(1-bot.timer/.6),3,tint);
+    }
+    if (bot.kind==="harpy") {
+        const flap=Math.sin(bot.phase*3)*5;
+        polygon([[x-22,y+flap],[x-18,y-8],[x,y-3],[x+18,y-8],[x+22,y+flap],[x,y+10]],metal);
+        polygon([[x-10,y-5],[x+10,y-5],[x,y+11]],tint);
+        rect(x-5,y-1,10,2,"#fff1da");
+    } else if(bot.kind==="sentinel") {
+        rect(x-15,y+9,30,5,metal);
+        disk(x,y-2,13,"#211629");disk(x,y-2,9,tint);disk(x,y-2,6,"#211629");
+        line([[x,y-3],[x+bot.face*19,y-6]],tint,5);
+    } else {
+        const tank=bot.kind==="minotaur", half=tank?24:13;
+        for(const side of [-1,1]) {
+            const foot=x+side*(half-2+Math.sin(bot.phase*3)*5);
+            line([[x+side*8,y+5],[foot,b.bottom-4]],metal,tank?7:5);
+            rect(foot-3,b.bottom-4,9,3,tint);
+        }
+        polygon([[x-half,y-13],[x+half,y-13],[x+half-7,y+7],[x-half+5,y+7]],metal);
+        rect(x-10,b.y+5,20,16,"#211629");rect(x-6,b.y+12,14,3,tint);
+        if (tank) {
+            for(const side of [-1,1]) line([[x+side*9,b.y+10],[x+side*18,b.y+7],[x+side*20,b.y]],tint,4);
+            rect(x-10,y+1,7*bot.hp,3,tint);
+        } else {
+            const shield=x-bot.face*10;
+            disk(shield,y+3,10,tint);disk(shield,y+3,8,"#251b31");
+            line([[x,y+4],[x+bot.face*(bot.state==="lunge"?37:19),y+3]],tint,3);
+        }
+    }
+}
+function paintFurnace(x,y,hearts,time) {
+    const heat = hearts/SUIT_HEARTS;
+    rect(x-6,y-6,12,12,"#21354b");
+    rect(x-5,y-5,10,10,"#0d182d");
+    if (!hearts) return;
+    const flicker = Math.sin(time*49);
+    ctx.save();
+    ctx.globalAlpha *= .28+.72*heat;
+    ctx.shadowBlur = 5+10*heat;
+    ctx.shadowColor = "#318fff";
+    polygon([[x-4,y+3],[x-4,y],[x-2,y-2],[x-1,y],
+        [x+1,y-(2+4*heat+flicker)],[x+2,y-1],[x+4,y+1],[x+3,y+4]],"#318cff");
+    polygon([[x-2,y+3],[x-1,y],[x+1,y-(2*heat+flicker*.8)],[x+2,y+2],[x+1,y+4]],"#b4f5ff");
+    ctx.restore();
+}
+
+function paintPilot(p,cam,time,training=false) {
+    const x=p.box.cx-cam,y=p.box.y,f=p.swing?p.swingFace:p.face, lean=clamp(p.vx/70,-8,8);
+    const stride=p.grounded ? clamp(Math.sin(time*29)*p.vx/40,-10,10) : 6*f;
+    if(Math.abs(p.vx)>480) {
+        const direction = Math.sign(p.vx);
+        for(const [height,fraction] of [[14,.74],[23,1],[34,.57]]) {
+            line([[x-direction*19,y+height],[x-direction*(19+(Math.abs(p.vx)-450)*.13*fraction),y+height]],
+                p.boost?"#5ad8d5":"#8e5b8f",2);
+        }
+    }
+    polygon([[x-2,y+13],[x-21*f,y+20],[x-23*f,y+26],[x+2,y+18]],"#a44b85");
+    for(const s of [-1,1]) {
+        const ankle=x+s*(7+stride)-lean;
+        line([[x+s*5,y+24],[ankle,y+37]],"#292641",9);
+        line([[x+s*5,y+24],[ankle,y+37]],"#a89cac",3);
+        rect(ankle-5,y+37,11,3,color(CYAN));
+    }
+    rect(x-12,y+11,23,18,"#3d5168");
+    rect(x+lean-8,y+11,16,15,color(CREAM));
+    if (training) {
+        rect(x+lean-5,y+15,10,8,"#233044");
+        rect(x+lean-3,y+18,6,2,"#ffb866");
+    } else paintFurnace(x+lean,y+19,p.hearts,time);
+    rect(x+lean-8,y+1,17,12,"#3c3248");
+    line([[x+lean,y+7],[x+lean+f*8,y+7]],color(CYAN),3);
+    const age=SWING-p.swing, length=p.swing||p.slam?47:30;
+    const angle=p.slam?1.12:p.swing?(age<WINDUP?-1.65-age*3:-1.65+2.8*Math.min(1,(age-WINDUP)/.085)):-.84;
+    const sx=x+lean+f*5, sy=y+17, dx=f*Math.cos(angle),dy=Math.sin(angle);
+    const hx=sx+dx*length,hy=sy+dy*length;
+    if (p.swing && age>=WINDUP && age<WINDUP+STRIKE) {
+        const arc=Array.from({length:17},(_,i)=>[sx+f*72*Math.cos(i*.15-1.49),sy+72*Math.sin(i*.15-1.49)]);
+        line(arc,color(GOLD),3);
+    }
+    line([[sx,sy],[hx,hy]],"#b59a99",5);
+    line([[hx+dy*12,hy-dx*12],[hx-dy*12,hy+dx*12]],"#49324c",12);
+    line([[hx+dy*11,hy-dx*11],[hx-dy*11,hy+dx*11]],color(GOLD),4);
+}
+const IGNITION = .82, OPENING_END = 4.5;
+const eased = t => { const x=clamp(t,0,1); return x*x*(3-2*x); };
+function paintOpening(game,time,flickerTime=time) {
+    rect(0,0,W,H,"#000");
+    if (time<IGNITION) return;
+
+    const age=time-IGNITION;
+    const ember=eased(age/.16);
+    const firstPull=eased((age-.38)/1.15);
+    const lastPull=eased((age-1.62)/1.83);
+    const scale=13-7.5*firstPull-1.9*lastPull;
+    const x=480-52*firstPull-160*lastPull, y=257-10*firstPull+83*lastPull;
+
+    if (lastPull>0) {
+        ctx.save();
+        ctx.globalAlpha=lastPull*.7;
+        backdrop(game,-180*lastPull,0,"#82bfff");
+        const floorLeft=y+21*scale+x*.071;
+        const floorRight=floorLeft-W*.071;
+        polygon([[0,floorLeft],[W,floorRight],[W,H],[0,H]],"#171626");
+        line([[0,floorLeft],[W,floorRight]],"#544e70",3);
+        line([[0,floorLeft+7],[W,floorRight+7]],"#365c76",2);
+        ctx.restore();
+    }
+    const halo=ctx.createRadialGradient(x,y,1,x,y,65+96*firstPull);
+    halo.addColorStop(0,"rgba(27,117,251,"+(.55*ember)+")");
+    halo.addColorStop(1,"rgba(3,13,40,0)");
+    rect(x-170,y-170,340,340,halo);
+
+    if (firstPull>0) {
+        ctx.save();
+        ctx.globalAlpha=firstPull;
+        ctx.translate(x,y);
+        ctx.scale(scale,scale);
+        const p=game.pilot;
+        ctx.translate(-p.box.cx,-p.box.y-19);
+        paintPilot({...p,vx:0,swing:0,slam:false,grounded:true,hearts:SUIT_HEARTS},0,flickerTime);
+        ctx.restore();
+    }
+
+    if (firstPull<1) {
+        const size=(2+19*ember)*(1-.48*firstPull);
+        const sway=Math.sin(flickerTime*31)*size*.12;
+        ctx.save();
+        ctx.globalAlpha=1-firstPull;
+        ctx.shadowBlur=22;
+        ctx.shadowColor="#137dff";
+        polygon([[x-size*.56,y+size*.45],[x-size*.66,y],[x-size*.42,y-size*.52],
+            [x-size*.16,y-size*.21],[x+sway,y-size*.97],[x+size*.34,y-size*.45],
+            [x+size*.55,y+size*.08],[x+size*.35,y+size*.5]],"#278bff");
+        polygon([[x-size*.25,y+size*.36],[x-size*.27,y+.04*size],[x+sway*.6,y-size*.53],
+            [x+size*.23,y+size*.07],[x+size*.12,y+size*.43]],"#caf6ff");
+        ctx.restore();
+    }
+    if (age<1.3) {
+        ctx.save();
+        for (let i=0;i<18;i++) {
+            const angle=i*2.39996, reach=age*(24+(i*29)%125);
+            ctx.globalAlpha=(1-age/1.3)*(.45+(i%4)*.13);
+            disk(x+Math.cos(angle)*reach,y+Math.sin(angle)*reach-age*24,i%3===0?2:1,"#91dfff");
+        }
+        ctx.restore();
+    }
+}
+
+function paint(game) {
+    const stage=Math.max(0,game.course.sections.findLastIndex(s=>s[0]<=game.pilot.x));
+    const section=game.course.sections[stage], accent=color(section[2]), time=game.ticks*DT;
+    const cam=Math.round(game.camera+Math.sin(time*123)*27*game.shake);
+    backdrop(game,cam,stage,accent);
+    ctx.save();
+    ctx.translate(0,-Math.round(game.cameraY));
+    paintTerrain(game,cam);
+    if (game.course.tutorial) paintTraining(game,cam);
+    for(const ring of game.rings) {
+        const radius=(1-ring.life/.28)*112+6;
+        ctx.strokeStyle=color(GOLD);ctx.lineWidth=2;ctx.beginPath();
+        ctx.ellipse(ring.x-cam,ring.y,radius,8+radius/8,0,0,Math.PI*2);ctx.stroke();
+    }
+    for(const bot of game.robots) if(bot.hp && bot.x-cam>-65 && bot.x-cam<W+65) {
+        if (bot.kind==="harpy" && (bot.state==="aim" || bot.state==="laser")) {
+            const [x,y,endX,endY]=bot.beam;
+            const path=[[x-cam,y],[endX-cam,endY]];
+            if (bot.state==="laser") {
+                line(path,"#a03afb70",15);
+                line(path,"#d997ff",8);
+                line(path,"#fff0ff",3);
+            } else {
+                ctx.setLineDash([6,7]);
+                line(path,"#cba0ff9c",1.5);
+                ctx.setLineDash([]);
+            }
+        }
+        paintRobot(bot,cam);
+    }
+    for(const bolt of game.bolts) {
+        line([[bolt.x-cam,bolt.y],[bolt.x-cam-bolt.vx*.032,bolt.y-bolt.vy*.032]],color(PINK),4);
+        disk(bolt.x-cam,bolt.y,2,"#fff0ce");
+    }
+    for (const part of game.debris) {
+        ctx.save();
+        ctx.translate(part.x-cam,part.y);
+        ctx.rotate(part.angle);
+        const size=part.size;
+        if (part.salvage && part.pickupDelay<=0) {
+            ctx.shadowBlur=6;
+            ctx.shadowColor="#ffc76d";
+            rect(-2,-2,4,4,"#ffd18a");
+        }
+        polygon([[-size*.5,-size*.25],[size*.28,-size*.35],[size*.5,size*.1],[0,size*.33]],part.tint);
+        ctx.restore();
+    }
+    if(!game.dead) {
+        ctx.save();
+        if(game.pilot.hitGrace && Math.floor(time*21)%2) ctx.globalAlpha=.52;
+        paintPilot(game.pilot,cam,time,game.course.tutorial);
+        ctx.restore();
+    }
+    for(const s of game.sparks) rect(s.x-cam,s.y,s.life>.13?3:2,2,color(s.tint));
+    ctx.restore();
+    const progress=clamp(game.pilot.x/game.course.exit,0,1);
+    rect(746,77,178,2,"#53415c");
+    for(const x of [...game.course.checkpoints,game.course.exit]) {
+        disk(746+x/game.course.exit*178,78,3,game.pilot.x>=x?accent:"#806b8b");
+    }
+    disk(746+178*progress,78,4,"#ffecc8");
+    document.documentElement.style.setProperty("--accent",accent);
+    $("district").textContent=section[1];
+    $("clock").textContent=`${timed(game.ticks)} · ${deathLabel(game.deaths)}`;
+    const p=game.pilot;
+    if (lastShownHearts!==p.hearts) {
+        heartHud.setAttribute("aria-label",p.hearts+" of "+SUIT_HEARTS+" suit hearts");
+        heartIcons.forEach((heart,i)=>heart.classList.toggle("spent",i>=p.hearts));
+        lastShownHearts=p.hearts;
+    }
+    if (lastShownSalvage!==game.salvage) {
+        salvageHud.textContent=game.salvage;
+        lastShownSalvage=game.salvage;
+    }
+    $("boost").textContent=`${p.boost?"RAM ACTIVE":p.airBoost&&!p.boostLock?"BOOST READY":"BOOST CYCLING"} · ${Math.round(Math.abs(p.vx))}`;
+    const notice=$("notice");
+    const lesson=game.course.tutorial && game.mode==="playing" && !game.dead;
+    notice.classList.toggle("tutorial",Boolean(lesson));
+    notice.hidden=game.mode!=="playing"||(!lesson&&!game.banner&&!game.dead);
+    if(lesson) notice.textContent=tutorialCue(p.box.cx,game.trainingStep,p.launchSupport?.x===TRAINING.platform);
+    else if(!notice.hidden) {
+        const split=game.splits.at(-1);
+        notice.textContent=game.dead?"Suit offline":!split?"Reach the final exit":
+            `Checkpoint ${game.checkpoint} · ${timed(split)}${game.pace?` · ${delta(split-game.pace.splits[game.checkpoint-1])} vs PB`:""}`;
+    }
+}
+</script>
+<script>
+"use strict";
+let synth = null, muted = false;
+const notes = {jump:[125,255,.13],boost:[125,49,.23],swing:[190,73,.16],impact:[98,33,.18],
+    shot:[430,190,.093],laser:[720,280,.22],crack:[245,58,.19],salvage:[535,970,.08],death:[210,40,.29],checkpoint:[330,740,.25]};
+function readyAudio() {
+    if(muted) return;
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if(!Audio) return;
+    try {
+        synth ??= new Audio();
+        if(synth.state==="suspended") return synth.resume().catch(()=>{});
+    } catch {}
+}
+function playSound(name) {
+    if(muted || !synth || synth.state!=="running") return;
+    const [start,end,duration]=notes[name], now=synth.currentTime;
+    const osc=synth.createOscillator(), volume=synth.createGain();
+    osc.type= name==="impact" || name==="boost" || name==="laser" || name==="crack" ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(start,now);
+    osc.frequency.exponentialRampToValueAtTime(end,now+duration);
+    volume.gain.setValueAtTime(.001,now);
+    volume.gain.exponentialRampToValueAtTime(.09,now+.01);
+    volume.gain.exponentialRampToValueAtTime(.001,now+duration);
+    osc.connect(volume).connect(synth.destination);
+    osc.start(now);osc.stop(now+duration);
+}
+function playWhoosh() {
+    if (muted || synth?.state!=="running") return false;
+    const duration=.57, now=synth.currentTime;
+    const buffer=synth.createBuffer(1,Math.floor(synth.sampleRate*duration),synth.sampleRate);
+    const samples=buffer.getChannelData(0);
+    for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
+    const noise=synth.createBufferSource();
+    noise.buffer=buffer;
+    const filter=synth.createBiquadFilter();
+    filter.type="lowpass";
+    filter.frequency.setValueAtTime(3400,now);
+    filter.frequency.exponentialRampToValueAtTime(180,now+duration);
+    const gain=synth.createGain();
+    gain.gain.setValueAtTime(.001,now);
+    gain.gain.exponentialRampToValueAtTime(.24,now+.045);
+    gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+    noise.connect(filter).connect(gain).connect(synth.destination);
+    noise.start(now);
+    return true;
+}
+
+const game = new Game(recordBook(()=>window.localStorage),playSound);
+const panel=$("panel"), overlay=$("overlay"), main=canvas.closest("main");
+const introActions=$("intro-actions"), introSound=$("intro-sound");
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let openingStart, openingActive=!reducedMotion, heardWhoosh=false;
+function finishOpening(focusMenu=false) {
+    openingActive=false;
+    introActions.hidden=true;
+    main.classList.remove("opening");
+    redrawMenu();
+    if(focusMenu) panel.querySelector("button").focus();
+}
+$("skip-intro").addEventListener("click",()=>finishOpening(true));
+introSound.addEventListener("click",async()=>{
+    await readyAudio();
+    if (!heardWhoosh && openingActive && openingStart!==undefined && performance.now()/1000-openingStart>=IGNITION) {
+        heardWhoosh=playWhoosh() || heardWhoosh;
+    }
+    if (synth?.state==="running") {
+        introSound.textContent="Sound ready";
+        introSound.disabled=true;
+    }
+});
+const keys=new Set(), taps=new Set();
+// Caps Lock can report a toggle instead of a physical key release.
+const CAPS_LOCK_TICKS=27;
+let capsLockTicks=0, capsLockState;
+const controlNames = {
+    left:"Move left", right:"Move right", jump:"Jump", brake:"Brake",
+    boost:"Boost / ram", hammer:"Hammer", slam:"Air slam modifier"
+};
+const defaults = {
+    left:["KeyA","ArrowLeft"], right:["KeyD","ArrowRight"], jump:["KeyW","Space"],
+    brake:["ShiftLeft","ShiftRight"], boost:["KeyE"], hammer:["KeyJ","KeyX"], slam:["KeyS","ArrowDown"]
+};
+const controlStorage = "sisyphus.controls.v1";
+const reserved = new Set(["Escape","Tab"]);
+const usableCode = code => typeof code==="string" && /^[A-Za-z][A-Za-z0-9]{0,31}$/.test(code) &&
+    code!=="Unidentified" && !reserved.has(code);
+let bindings={...defaults}, capture=null, controlsReturn="title", controlStatus="", storageFailed=false;
+try {
+    const saved=JSON.parse(window.localStorage.getItem(controlStorage));
+    if(saved && Object.keys(defaults).every(action=>
+        Array.isArray(saved[action]) && saved[action].length && saved[action].every(usableCode))) {
+        const codes=Object.keys(defaults).flatMap(action=>saved[action]);
+        if(new Set(codes).size===codes.length) {
+            bindings=Object.fromEntries(Object.keys(defaults).map(action=>[action,saved[action]]));
+        }
+    }
+} catch {}
+function saveControls() {
+    try {
+        window.localStorage.setItem(controlStorage,JSON.stringify(bindings));
+        storageFailed=false;
+    } catch {
+        storageFailed=true;
+    }
+}
+const keyNames = {
+    ArrowLeft:"←",ArrowRight:"→",ArrowUp:"↑",ArrowDown:"↓",
+    ShiftLeft:"Left Shift",ShiftRight:"Right Shift",ControlLeft:"Left Ctrl",ControlRight:"Right Ctrl",
+    AltLeft:"Left Alt",AltRight:"Right Alt",MetaLeft:"Left Meta",MetaRight:"Right Meta",
+    BracketLeft:"[",BracketRight:"]",Semicolon:";",Quote:"'",Comma:",",Period:".",Slash:"/",
+    Backslash:"Backslash",Backquote:"`",Minus:"-",Equal:"="
+};
+function keyName(code) {
+    return keyNames[code] || code.replace(/^(Key|Digit)/,"").replace(/^Numpad/,"Numpad ")
+        .replace(/([a-z])([A-Z])/g,"$1 $2");
+}
+const boundKeys = action => bindings[action].map(keyName).join(" / ");
+const primaryKey = action => keyName(bindings[action][0]);
+const pressed = (input,action) => bindings[action].some(code=>input.has(code));
+const held = action => pressed(keys,action) || (capsLockTicks>0 && bindings[action].includes("CapsLock"));
+function tutorialCue(x,step,fromPlatform) {
+    const key=primaryKey;
+    if (x<235) return `Training rig · Use ${key("left")} and ${key("right")} to move. Head uphill toward the vault.`;
+    if (x<430) return `Release movement to slide downhill. Hold ${key("brake")} to brake on the slope.`;
+    if (x<820) return `Jump with ${boundKeys("jump")} near the edge to cross the gap.`;
+    if (x<1515) return `Ground patrol · Use ${key("hammer")} to hit hoplites and turrets. Heavy sentinels take two hits. Avoid their charge.`;
+    if (step===0) return `Required · Jump with ${key("jump")}, tap ${key("boost")} in the air, then land on the blue platform. Dodge the drone’s violet laser.`;
+    if (step===1) {
+        if (!fromPlatform) return "Required · Get back onto the blue platform before attempting the slam.";
+        return `Required · Press ${key("jump")} to jump off the platform. While airborne over the blue zone, hold ${key("slam")} and tap ${key("hammer")} to slam.`;
+    }
+    if (x<2800) return "Training complete · Your three blue hearts track suit integrity. Checkpoints rebuild your rig when you fall.";
+    return "The prototype is in the vault ahead. Reach the door to light its furnace.";
+}
+
+function controlHints() {
+    const brakeHint=bindings.brake.includes("ShiftLeft") && bindings.brake.includes("ShiftRight")
+        ? "Shift" : boundKeys("brake");
+    const hints=[
+        [`${primaryKey("left")} / ${primaryKey("right")}`,"Move"],
+        [boundKeys("jump"),"Jump"], [brakeHint,"Brake"],
+        [primaryKey("boost"),"Boost / ram"], [primaryKey("hammer"),"Hammer"],
+        [`${primaryKey("slam")} + ${primaryKey("hammer")}`,"Air slam"]
+    ];
+    $("control-hints").textContent=hints.map(([key,label])=>`${key} ${label.toLowerCase()}`).join(" · ")+" · Sky route: faster jumps · Ground route: steadier fights";
+    return hints.map(([key,label])=>`<span><kbd>${key}</kbd> ${label}</span>`).join("");
+}
+const button=(text,action,primary=false)=>`<button type="button" data-action="${action}"${primary?' class="primary"':""}>${text}</button>`;
+const actions=(...buttons)=>`<div class="actions">${buttons.join("")}</div>`;
+function redrawMenu() {
+    const hints=controlHints();
+    const title=game.mode==="title" || game.mode==="prologue-cleared";
+    main.classList.toggle("title-screen",title);
+    overlay.classList.toggle("title-menu",title);
+    overlay.hidden=game.mode==="playing" || openingActive;
+    if(overlay.hidden) return;
+    const course=game.course;
+    if(game.mode==="title") {
+        panel.innerHTML=`<h1>Sisyphus</h1><p class="subtitle">ELECTRIONIC LIBERATION FRONT</p>
+          <div class="controls">${hints}</div>
+          ${actions(button("Play prologue","prologue",true),button("Select level","select"),button("Controls","controls"),button("Records","records"))}`;
+    } else if(game.mode==="briefing") {
+        panel.innerHTML=`<h2>The Blue Fire</h2>
+          <p class="story-copy">In the grim future, big corporations such as the Ataraxia Conglomerate and Aurelian Private Security dominate the world. Ataraxia sells an Epicurean dream of comfort while deciding who gets to enjoy it. Aurelian twists Stoic discipline into obedience. The Academy of Forms uses Plato’s ideal state and Aristotle’s hierarchies to assign everyone a place for life.</p>
+          <p class="story-copy">You run with the Sisyphus Electronic Liberation Front, S.E.L.F. The corporations tell you the climb is pointless. You choose to climb anyway, and decide for yourself what it means.</p>
+          <p class="story-copy">Tonight’s job is to break into Aurelian’s test range, use a training rig to reach the vault, and steal the prototype exoskeleton inside.</p>
+          ${actions(button("Infiltrate the test range","play",true),button("Back","title"))}`;
+    } else if(game.mode==="prologue-cleared") {
+        panel.innerHTML=`<h2>The furnace is lit</h2>
+          <p class="story-copy">You crack the vault and step into Aurelian’s prototype. A spark catches in its chest. Blue fire fills the furnace. The suit is yours.</p>
+          <p class="story-copy">S.E.L.F. has three targets left. Ataraxia’s Athens headquarters, Aurelian’s Piraeus blockade, and the Academy of Forms’ vaults in Tartarus.</p>
+          ${actions(button("Continue to Athens","athens",true),button("Select level","select"),button("Replay prologue","prologue"))}`;
+    } else if(game.mode==="controls") {
+        const rows=Object.entries(controlNames).map(([action,name])=>`
+            <button type="button" data-action="bind-${action}" aria-pressed="${capture===action}">
+            <span>${name}</span><kbd>${capture===action?"Press a key…":boundKeys(action)}</kbd></button>`).join("");
+        panel.innerHTML=`<h2>Controls</h2><div class="binding-grid">${rows}</div>
+            <p class="small binding-status" role="status"></p>
+            ${actions(button("Back","controls",true),button("Reset defaults","reset-controls"))}`;
+        panel.querySelector(".binding-status").textContent=controlStatus ||
+            (capture ? "Press Esc to cancel." : "Choose an action. Hold the air slam key and press Hammer in midair.");
+        if(storageFailed) {
+            panel.querySelector(".binding-status").textContent+=" Changes last for this session.";
+        }
+    } else if(game.mode==="select") {
+        const rows=COURSES.map((c,i)=>{
+            const best=game.records.get(c.key)[0];
+            return `<button class="course" type="button" data-action="course-${i}" aria-pressed="${i===game.index}">
+              <span>${c.name}</span><span class="small">${c.tutorial?"Tutorial":"PB "+(best?timed(best.ticks):"—")}</span>
+              <span class="small detail">${c.tutorial?"Story and training":COURSE_FACTIONS[c.key]+" · "+c.sections.map(s=>s[1].slice(5)).join(" / ")}</span></button>`;
+        }).join("");
+        panel.innerHTML=`<h2>Select level</h2><p class="small">Take the lower hills for shorter jumps and more fights. Chain sky platforms for a faster, riskier run.</p><div class="course-list">${rows}</div>
+          ${actions(button("Play","play",true),...(!course.tutorial?[button("Records","records")]:[]),button("Back","title"))}`;
+    } else if(game.mode==="records") {
+        const list=game.records.get(course.key), clean=list.find(r=>r.deaths===0);
+        const rows=list.slice(0,5).map((r,i)=>`<tr><td>${i+1}</td><td>${timed(r.ticks)}</td><td>${r.deaths}</td><td>${rateRun(r)?.grade ?? "—"}</td></tr>`).join("");
+        const board=rows?`<table aria-label="Fastest runs"><thead><tr><th>Rank</th><th>Time</th><th>Deaths</th><th>Grade</th></tr></thead><tbody>${rows}</tbody></table>`:
+            '<p class="small">Finish a run to set your first record.</p>';
+        panel.innerHTML=`<h2>${course.name} records</h2>${board}
+          ${clean?`<p class="small" style="margin-top:10px">Best deathless time · ${timed(clean.ticks)}</p>`:""}
+          ${game.records.available(course.key)?"":'<p class="small">Browser storage unavailable. Records last for this session.</p>'}
+          ${actions(button("Back","records",true))}`;
+    } else if(game.mode==="won") {
+        const run = game.completedRun;
+        const rating = rateRun(run);
+        panel.innerHTML=`<h2>Course cleared</h2><p class="small">${course.name}</p>
+          <p class="result-grade" aria-label="Grade ${rating.grade}">${rating.grade}</p>
+          <p class="small">${rating.score} / 100 points</p>
+          <p class="result-time">${timed(run.ticks)}</p>
+          <p class="small">${run.salvage} salvage · ${deathLabel(run.deaths)} · ${run.hits} hits taken</p>
+          <p class="small">Time ${rating.time}/${RATING_POINTS.time} · Salvage ${rating.salvage}/${RATING_POINTS.salvage} · Deaths ${rating.resets}/${RATING_POINTS.resets} · Hits ${rating.hits}/${RATING_POINTS.hits}</p>
+          ${rating.gradeNote ? `<p class="small">${rating.gradeNote}</p>` : ""}
+          <p class="small">Checkpoints ${run.splits.map(timed).join(" / ")}</p>
+          <p class="subtitle">${game.finishNote}</p>
+          ${actions(button("Run again","play",true),button("Level select","select"),button("Records","records"))}`;
+    } else {
+        panel.innerHTML=`<h2>Paused</h2>${actions(button("Resume","resume",true),button("Restart","play"),
+          button("Level select","select"),button("Controls","controls"),...(!course.tutorial?[button("Records","records")]:[]))}`;
+    }
+}
+function act(action) {
+    readyAudio();
+    taps.clear();
+    capsLockTicks=0;
+    if(action==="controls") {
+        capture=null;
+        controlStatus="";
+        if(game.mode==="controls") game.mode=controlsReturn;
+        else {
+            controlsReturn=game.mode;
+            game.mode="controls";
+        }
+        keys.clear();
+    } else if(action==="reset-controls") {
+        capture=null;
+        bindings={...defaults};
+        controlStatus="Default controls restored.";
+        saveControls();
+    } else if(action.startsWith("bind-")) {
+        capture=action.slice(5);
+        controlStatus="";
+    } else if(action==="records") {
+        if(game.mode==="records") game.mode=game.recordsReturn;
+        else {
+            game.recordsReturn=game.mode;
+            game.mode="records";
+        }
+    } else if(action==="prologue") game.select(PROLOGUE,"briefing");
+    else if(action==="athens") game.select(0,"playing");
+    else if(action==="play") {
+        if (game.course.tutorial && game.mode==="select") game.mode="briefing";
+        else game.reset();
+    }
+    else if(action==="resume") game.mode="playing";
+    else if(action==="title") game.select(0,"title");
+    else if(action==="select") game.reset(action);
+    else if(action.startsWith("course-")) game.select(Number(action.slice(7)));
+    redrawMenu();
+    if(capture) panel.querySelector(`[data-action="bind-${capture}"]`).focus();
+}
+panel.addEventListener("click",event=>{
+    const target=event.target.closest("button[data-action]");
+    if(target) act(target.dataset.action);
+});
+function toggleSound() {
+    muted=!muted;
+    if(!muted) readyAudio();
+    $("mute").textContent=muted?"Sound off":"Sound on";
+    $("mute").setAttribute("aria-pressed",String(muted));
+}
+$("mute").addEventListener("click",toggleSound);
+
+function captureKey(code) {
+    const action=capture;
+    if(code==="Escape") {
+        controlStatus="Binding canceled.";
+    } else if(!usableCode(code)) {
+        controlStatus="Choose another key. Esc and Tab are reserved for menus.";
+        redrawMenu();
+        panel.querySelector(`[data-action="bind-${action}"]`).focus();
+        return;
+    } else {
+        const conflict=Object.keys(bindings).find(other=>other!==action && bindings[other].includes(code));
+        if(conflict) {
+            // Swapping frees the requested key while leaving the other action usable.
+            bindings[conflict]=bindings[conflict].map(key=>key===code ? bindings[action][0] : key);
+        }
+        bindings[action]=[code];
+        saveControls();
+        controlStatus=conflict ? `Swapped keys with ${controlNames[conflict]}.` :
+            `${controlNames[action]} set to ${keyName(code)}.`;
+    }
+    capture=null;
+    redrawMenu();
+    panel.querySelector(`[data-action="bind-${action}"]`).focus();
+}
+
+window.addEventListener("keydown",event=>{
+    const code=event.code, mode=game.mode;
+    if (openingActive) {
+        if (code==="Escape" || ((code==="Enter" || code==="Space") && !event.target.closest?.("button"))) {
+            event.preventDefault();
+            finishOpening(true);
+        }
+        return;
+    }
+    if(code==="CapsLock" && !event.repeat) capsLockState=event.getModifierState?.("CapsLock");
+    const modifier=/^(Alt|Control|Meta)(Left|Right)$/.test(code);
+    if((event.altKey||event.ctrlKey||event.metaKey) && !modifier) {
+        const heldModifiers=[[event.altKey,"Alt"],[event.ctrlKey,"Control"],[event.metaKey,"Meta"]];
+        if(mode!=="playing" || heldModifiers.some(([held,name])=>
+            held && !keys.has(name+"Left") && !keys.has(name+"Right"))) return;
+    }
+    if(mode==="controls" && capture) {
+        event.preventDefault();
+        if(!event.repeat) captureKey(code);
+        return;
+    }
+    if(mode==="controls") {
+        if(code==="Escape" && !event.repeat) act("controls");
+        return;
+    }
+    if(mode==="playing" && Object.values(bindings).some(codes=>codes.includes(code))) {
+        event.preventDefault();
+        if(event.repeat) return;
+        if(code==="CapsLock") capsLockTicks=CAPS_LOCK_TICKS;
+        else keys.add(code);
+        taps.add(code);
+        readyAudio();
+        return;
+    }
+    if(code==="Tab" && !game.course.tutorial && (mode==="playing" || !event.target.closest?.("button"))) {
+        event.preventDefault();
+        if(!event.repeat) act("records");
+        return;
+    }
+    if((code==="Space"||code==="Enter") && mode!=="playing" && event.target.closest?.("button")) return;
+    if(code==="Enter" || code==="Escape" || (mode==="select" && /^Arrow(Up|Down)$/.test(code))) {
+        event.preventDefault();
+    }
+    if(event.repeat) return;
+    readyAudio();
+    if(code==="KeyM") { toggleSound(); return; }
+    if(code==="Escape") {
+        if(mode==="records") act("records");
+        else if(mode==="select" || mode==="briefing") act("title");
+        else if(mode==="prologue-cleared") act("select");
+        else if(mode==="won") act("select");
+        else if(mode==="paused") act("resume");
+        else if(mode==="playing") { game.mode="paused"; taps.clear(); capsLockTicks=0; redrawMenu(); }
+        return;
+    }
+    if(mode==="records") return;
+    if(code==="KeyL" && (mode==="paused"||mode==="won")) { act("select"); return; }
+    if(mode==="select") {
+        if(code==="ArrowUp"||code==="KeyW") act(`course-${(game.index+COURSES.length-1)%COURSES.length}`);
+        if(code==="ArrowDown"||code==="KeyS") act(`course-${(game.index+1)%COURSES.length}`);
+        if(code==="Enter") act("play");
+        return;
+    }
+    if(code==="Enter") {
+        if(mode==="title") act("select");
+        else if(mode==="won" || mode==="briefing") act("play");
+        else if(mode==="prologue-cleared") act("athens");
+        else if(mode==="paused") act("resume");
+    } else if(code==="KeyR" && mode!=="title") act("play");
+});
+window.addEventListener("keyup",event=>{
+    keys.delete(event.code);
+    // Some browsers deliver only keyup when Caps Lock toggles off.
+    if(event.code!=="CapsLock" || event.getModifierState?.("CapsLock")!==false || capsLockState===false) return;
+    capsLockState=false;
+    if(game.mode==="controls" && capture) captureKey("CapsLock");
+    else if(game.mode==="playing" && Object.values(bindings).some(codes=>codes.includes("CapsLock"))) {
+        capsLockTicks=CAPS_LOCK_TICKS;
+        taps.add("CapsLock");
+    }
+});
+window.addEventListener("blur",()=>{
+    keys.clear();taps.clear();
+    capsLockTicks=0;
+    capsLockState=undefined;
+    if(game.mode==="playing") {
+        game.mode="paused";
+        redrawMenu();
+    }
+});
+canvas.addEventListener("pointerdown",readyAudio);
+let last=performance.now(), accumulator=0;
+function frame(now) {
+    accumulator+=clamp((now-last)/1000,0,.05);
+    last=now;
+    const oldMode=game.mode;
+    while(accumulator>=DT) {
+        const move=Number(held("right"))-Number(held("left"));
+        game.update(move,held("brake"),pressed(taps,"jump"),pressed(taps,"boost"),
+            pressed(taps,"hammer"),held("slam"));
+        capsLockTicks=Math.max(0,capsLockTicks-1);
+        taps.clear();
+        accumulator-=DT;
+    }
+    if(oldMode!==game.mode) {
+        if (game.mode==="prologue-cleared" && !reducedMotion) {
+            openingActive=true;
+            openingStart=undefined;
+            heardWhoosh=false;
+            main.classList.add("opening");
+        }
+        redrawMenu();
+    }
+    if (openingActive) {
+        const time=now/1000;
+        openingStart ??= time;
+        const elapsed=time-openingStart;
+        if (elapsed>=.26) introActions.hidden=false;
+        if (!heardWhoosh && elapsed>=IGNITION && elapsed<IGNITION+.5) heardWhoosh=playWhoosh();
+        if (elapsed>=OPENING_END) finishOpening(introActions.contains(document.activeElement));
+        paintOpening(game,Math.min(elapsed,OPENING_END));
+    } else if (game.mode==="title" || game.mode==="prologue-cleared") {
+        paintOpening(game,OPENING_END,reducedMotion ? OPENING_END : now/1000);
+    } else paint(game);
+    requestAnimationFrame(frame);
+}
+if (openingActive) {
+    if (navigator.userActivation?.hasBeenActive) readyAudio();
+    redrawMenu();
+    paintOpening(game,0);
+} else {
+    finishOpening();
+    paintOpening(game,OPENING_END);
+}
+requestAnimationFrame(frame);
+</script>
+</html>

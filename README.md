@@ -18,6 +18,10 @@ In **The Blue Fire**, S.E.L.F. sends you into Aurelian’s test range. Learn the
 
 On the lower slopes, you fight through ground patrols. On the upper route, you risk tighter jumps and drone fire for a faster time. Every time you lose your footing, the hill reminds you how easily progress can slide away.
 
+## Play the current build
+
+Download [Sisyphus ver3 - Downhill.html](Sisyphus%20ver3%20-%20Downhill.html) from GitHub and open it in a browser. The game is self-contained and runs without an installation or build step. Choose **Play prologue** to start the story or **Select level** to jump into a course.
+
 ## Play the original prototype
 
 Open `index.html` in a browser and select **Begin ascent**. The game runs locally with no installation or build step.

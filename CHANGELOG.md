@@ -2,6 +2,10 @@
 
 ## 2026-12-08
 
+### Current build on GitHub
+
+- Added the standalone Sisyphus Electronic Liberation Front build to the repository and linked it from the README.
+
 ### Repository title and story
 
 - Updated the README to use the Sisyphus Electronic Liberation Front title and tell the story of S.E.L.F., the stolen exoskeleton, and the three factions.

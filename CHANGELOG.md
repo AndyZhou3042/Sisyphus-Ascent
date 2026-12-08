@@ -2,6 +2,13 @@
 
 ## 2026-12-08
 
+### Electronic Liberation Front suit damage and drone lasers
+
+- Added three blue flame hearts. Hoplites and turret shots cost one heart, with a brief recovery window. The heavy two-hit sentinel and drones remain lethal on contact.
+- Made hits break off suit plates. On defeat, the suit crumbles into parts that bounce and roll downhill before the checkpoint respawn.
+- Replaced drone projectiles with a lethal violet laser. A dashed aiming line warns the player, and terrain blocks the beam.
+- Verified the damage rules and completed ground and sky runs across all three courses.
+
 ### Electronic Liberation Front ground and sky routes
 
 - Redesigned all three courses with two routes. The lower hills offer shorter gaps and more ground combat, while the upper platforms reward tighter jumps with faster runs.

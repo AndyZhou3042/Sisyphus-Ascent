@@ -24,6 +24,11 @@
 - Added an opening that starts in black, lights a blue spark, and pulls back twice to reveal the exoskeleton and title menu.
 - Added an ignition whoosh, a skip control, and support for reduced motion. Browsers that require a gesture can play the whoosh through an intro button.
 
+### Electronic Liberation Front time scoring curve
+
+- Extended time scoring to two minutes across all three courses. Runs at or beyond two minutes receive zero time points.
+- Set 60 seconds to 30 time points, 20 seconds to 60, and 18 seconds to 61. An exponential bonus makes the remaining points harder to earn.
+
 ### Electronic Liberation Front C and B grades
 
 - Lowered C to 25 points and B to 43, so a slower clear can still earn B with enough salvage.

@@ -2,6 +2,11 @@
 
 ## 2026-12-08
 
+### Electronic Liberation Front slam lesson tuning
+
+- Required players to jump from the lesson platform before using the midair slam.
+- Widened the marked landing zone so a wider range of slam timings opens the gate.
+
 ### Electronic Liberation Front required maneuvers
 
 - Grouped hoplites, turrets, and heavy sentinels in the ground patrol before the two maneuver lessons.

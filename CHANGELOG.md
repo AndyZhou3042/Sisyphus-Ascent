@@ -2,6 +2,12 @@
 
 ## 2026-12-08
 
+### Electronic Liberation Front prologue
+
+- Added The Blue Fire, a playable S.E.L.F. infiltration of Aurelian Private Security with a story briefing and in-level lessons for movement, combat, and enemy attacks.
+- Introduced Ataraxia Conglomerate, Aurelian Private Security, and the Academy of Forms as the factions behind the three main courses.
+- Ended the prologue with the stolen exoskeleton's blue furnace ignition and a direct transition to Athens Uprising.
+
 ### Electronic Liberation Front opening cinematic
 
 - Added an opening that starts in black, lights a blue spark, and pulls back twice to reveal the exoskeleton and title menu.

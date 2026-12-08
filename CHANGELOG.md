@@ -2,6 +2,12 @@
 
 ## 2026-12-08
 
+### Electronic Liberation Front run ratings
+
+- Added D, C, B, A, S, and SS grades based on course time, salvage collected, resets, and hits taken.
+- Showed the score and four-part breakdown on the results screen and added grades to saved run records.
+- Kept earlier time records available. Runs saved before hit and salvage tracking display without a grade.
+
 ### Electronic Liberation Front chest furnace and salvage
 
 - Added a blue flame furnace to the exoskeleton's chest. The flame dims with each lost heart.

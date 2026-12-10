@@ -4,6 +4,11 @@
 <!--
 Development history
 
+2026-12-10 / Sentinel dash knockback
+
+- Made heavy sentinel dashes launch the player backward. The dash counts as a hit and can push the player off a ledge.
+- Made regular contact with a heavy sentinel cost one heart.
+
 2026-12-10 / Background music
 
 - Added distinct synthesized tracks for the title screen, prologue, and each main course.
@@ -273,6 +278,7 @@ class Pilot {
             boost:0,boostLock:0,airBoost:true,swing:0,slam:false,hearts:SUIT_HEARTS,hitGrace:0});
         this.boostHits = new Set();
         this.jumped = this.jumpBoosted = false;
+        this.knockback = 0;
         this.ramContact = new Set();
         this.swingHits = new Set();
     }
@@ -283,8 +289,9 @@ class Pilot {
         this.boostLock = Math.max(0,this.boostLock-DT);
         this.boost = Math.max(0,this.boost-DT);
         this.hitGrace = Math.max(0,this.hitGrace-DT);
+        this.knockback = Math.max(0,this.knockback-DT);
         if (move) this.face = move;
-        if (thrust && !brake && !this.boostLock && this.airBoost) {
+        if (thrust && !brake && !this.knockback && !this.boostLock && this.airBoost) {
             const direction = move || (Math.abs(this.vx)>35 ? Math.sign(this.vx) : this.face);
             this.face = direction;
             const fromSlope = this.launchSupport?.grade<0;
@@ -321,7 +328,9 @@ class Pilot {
             }
             game.sound("swing");
         }
-        if (brake) {
+        if (this.knockback) {
+            this.vx = toward(this.vx,0,90*DT);
+        } else if (brake) {
             this.vx = toward(this.vx,0,(this.grounded ? 2220 : 1300)*DT);
             this.boost = 0;
         } else if (this.boost) {
@@ -438,6 +447,7 @@ class Robot {
             if (kind==="minotaur" || kind==="hoplite") {
                 this.state = kind==="minotaur" ? "charge" : "lunge";
                 this.timer = kind==="minotaur" ? .49 : .22;
+                this.dashConnected = false;
             } else if (kind==="harpy") {
                 this.state = "laser";
                 this.timer = .22;
@@ -754,6 +764,23 @@ class Game {
         this.burst(p.box.cx,p.box.cy,CYAN,15,180);
         this.sound("crack");
     }
+    takeDashHit(robot) {
+        if (robot.dashConnected) return;
+        robot.dashConnected = true;
+        this.hits++;
+        const p = this.pilot;
+        p.vx = robot.face*620;
+        p.vy = -180;
+        p.grounded = false;
+        p.support = null;
+        p.grace = p.queue = p.boost = 0;
+        p.jumped = p.jumpBoosted = p.slam = false;
+        p.knockback = .19;
+        p.hitGrace = Math.max(p.hitGrace,.55);
+        this.shake = Math.max(this.shake,.22);
+        this.burst(p.box.cx,p.box.cy,GOLD,18,205,p.vx*.32);
+        this.sound("impact");
+    }
     die(fromHit=false) {
         if (this.dead) return;
         if (fromHit) this.hits++;
@@ -840,7 +867,8 @@ class Game {
                 return;
             }
             if (!p.ramContact.has(bot) && bot.danger().overlaps(hurt)) {
-                if (bot.kind==="minotaur" || bot.kind==="harpy") this.die(true);
+                if (bot.kind==="harpy") this.die(true);
+                else if (bot.kind==="minotaur" && bot.state==="charge") this.takeDashHit(bot);
                 else this.damage(bot.box.cx);
                 if (this.dead) return;
             }
@@ -1509,7 +1537,7 @@ function tutorialCue(x,step,fromPlatform) {
     if (x<235) return `Training rig · Use ${key("left")} and ${key("right")} to move. Head uphill toward the vault.`;
     if (x<430) return `Release movement to slide downhill. Hold ${key("brake")} to brake on the slope.`;
     if (x<820) return `Jump with ${boundKeys("jump")} near the edge to cross the gap.`;
-    if (x<1515) return `Ground patrol · Use ${key("hammer")} to hit hoplites and turrets. Heavy sentinels take two hits. Avoid their charge.`;
+    if (x<1515) return `Ground patrol · Use ${key("hammer")} to hit hoplites and turrets. Heavy sentinels take two hits. Their dash can throw you over an edge.`;
     if (step===0) return `Required · Jump with ${key("jump")}, tap ${key("boost")} in the air, then land on the blue platform. Dodge the drone’s violet laser.`;
     if (step===1) {
         if (!fromPlatform) return "Required · Get back onto the blue platform before attempting the slam.";

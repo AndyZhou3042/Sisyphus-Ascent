@@ -2,6 +2,11 @@
 
 ## 2026-12-10
 
+### Electronic Liberation Front sentinel dash
+
+- Made heavy sentinel dashes launch Sisyphus backward and count as a hit. A dash can knock him off a ledge.
+- Made ordinary contact with a heavy sentinel cost one heart and updated the prologue hint.
+
 ### Electronic Liberation Front soundtrack
 
 - Added distinct background music for the title screen, The Blue Fire prologue, Athens Uprising, Piraeus Breakwater, and Tartarus Descent.

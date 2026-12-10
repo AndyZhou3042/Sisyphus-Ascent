@@ -22,6 +22,8 @@ On the lower slopes, you fight through ground patrols. On the upper route, you r
 
 Download [Sisyphus ver3 - Downhill.html](Sisyphus%20ver3%20-%20Downhill.html) from GitHub and open it in a browser. The game is self-contained and runs without an installation or build step. Choose **Play prologue** to start the story or **Select level** to jump into a course.
 
+The title screen, prologue, and main courses each have their own soundtrack. Music can begin after your first click or key press. Use the **Sound** button to mute or unmute.
+
 ## Play the original prototype
 
 Open `index.html` in a browser and select **Begin ascent**. The game runs locally with no installation or build step.

@@ -4,6 +4,11 @@
 <!--
 Development history
 
+2026-12-10 / Background music
+
+- Added distinct synthesized tracks for the title screen, prologue, and each main course.
+- Connected the score to the sound toggle and lowered it during cinematics and pauses.
+
 2026-12-08 / Slam lesson timing and landing zone
 
 - Required a jump before the midair slam and widened the landing zone.
@@ -1347,6 +1352,85 @@ function playWhoosh() {
     return true;
 }
 
+// The soundtrack is synthesized so the HTML can still be played offline.
+const scores = {
+    title:{bpm:76, roots:[38,34,41,36], melody:[12,null,19,null,22,19,null,15], voice:"sine", driving:false},
+    prologue:{bpm:100, roots:[40,40,41,36], melody:[12,19,null,13,12,null,17,19], voice:"triangle", driving:false},
+    athens:{bpm:132, roots:[38,41,36,43], melody:[12,19,24,22,19,17,15,19], voice:"triangle", driving:true},
+    piraeus:{bpm:113, roots:[45,41,38,43], melody:[12,null,22,19,null,17,24,19], voice:"sine", driving:true},
+    tartarus:{bpm:144, roots:[33,34,31,36], melody:[12,13,19,null,18,15,13,12], voice:"sawtooth", driving:true},
+};
+const pitch = note => 440*2**((note-69)/12);
+const MUSIC_LOOKAHEAD=.16;
+let musicTrack = null;
+
+function scoreTone(bus,at,type,from,to,length,level,attack=.012) {
+    const osc=synth.createOscillator(), envelope=synth.createGain();
+    osc.type=type;
+    osc.frequency.setValueAtTime(from,at);
+    if (from!==to) osc.frequency.exponentialRampToValueAtTime(to,at+length);
+    envelope.gain.setValueAtTime(.0001,at);
+    envelope.gain.exponentialRampToValueAtTime(level,at+attack);
+    envelope.gain.exponentialRampToValueAtTime(.0001,at+length);
+    osc.connect(envelope).connect(bus);
+    osc.onended=()=>{osc.disconnect();envelope.disconnect();};
+    osc.start(at);
+    osc.stop(at+length);
+}
+
+function scheduleScore(track) {
+    const {score,bus}=track, at=track.next;
+    const step=track.step%8, bar=Math.floor(track.step/8)%score.roots.length;
+    const root=score.roots[bar], eighth=30/score.bpm;
+    if (step===0) {
+        for (const interval of [0,3,7]) {
+            const note=pitch(root+12+interval);
+            scoreTone(bus,at,"sine",note,note,eighth*7.8,.055,.18);
+        }
+    }
+    if (step%2===0) {
+        const bass=pitch(root+(step===6 ? 7 : 0));
+        scoreTone(bus,at,"triangle",bass,bass,eighth*(score.driving ? 1.6 : 1.9),.12);
+        if (score.driving) scoreTone(bus,at,"sine",125,42,.16,.26);
+    } else if (score.driving) {
+        const accent=step===3 || step===7;
+        scoreTone(bus,at,"triangle",accent ? 280 : 950,accent ? 75 : 500,.09,accent ? .09 : .035);
+    }
+    const melody=score.melody[step];
+    if (melody!==null) {
+        const lead=pitch(root+12+melody);
+        scoreTone(bus,at,score.voice,lead,lead,eighth*(score.driving ? 1.08 : 1.7),
+            score.voice==="sawtooth" ? .032 : .069);
+    }
+    track.step++;
+    track.next+=eighth;
+}
+
+function updateMusic(scene,quiet) {
+    if (synth?.state!=="running") return;
+    const now=synth.currentTime;
+    if (musicTrack?.scene!==scene) {
+        if (musicTrack) {
+            const oldBus=musicTrack.bus;
+            oldBus.gain.setTargetAtTime(0,now,.065);
+            setTimeout(()=>oldBus.disconnect(),500);
+        }
+        const bus=synth.createGain();
+        bus.gain.value=0;
+        bus.connect(synth.destination);
+        musicTrack={scene,score:scores[scene],bus,level:0,step:0,next:now+.04};
+    }
+
+    const level=muted ? 0 : quiet ? .15 : .33;
+    if (musicTrack.level!==level) {
+        musicTrack.level=level;
+        musicTrack.bus.gain.setTargetAtTime(level,now,.07);
+    }
+    if (muted) return;
+    if (musicTrack.next<now) musicTrack.next=now+.025;
+    while (musicTrack.next<now+MUSIC_LOOKAHEAD) scheduleScore(musicTrack);
+}
+
 const game = new Game(recordBook(()=>window.localStorage),playSound);
 const panel=$("panel"), overlay=$("overlay"), main=canvas.closest("main");
 const introActions=$("intro-actions"), introSound=$("intro-sound");
@@ -1721,6 +1805,9 @@ function frame(now) {
     } else if (game.mode==="title" || game.mode==="prologue-cleared") {
         paintOpening(game,OPENING_END,reducedMotion ? OPENING_END : now/1000);
     } else paint(game);
+    const courseMusic=["playing","paused","won","briefing","prologue-cleared"].includes(game.mode);
+    const scene=courseMusic ? game.course.key : "title";
+    updateMusic(scene,openingActive || (game.mode!=="playing" && scene!=="title"));
     requestAnimationFrame(frame);
 }
 if (openingActive) {

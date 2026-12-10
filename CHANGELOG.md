@@ -1,5 +1,13 @@
 # Development history
 
+## 2026-12-10
+
+### Electronic Liberation Front soundtrack
+
+- Added distinct background music for the title screen, The Blue Fire prologue, Athens Uprising, Piraeus Breakwater, and Tartarus Descent.
+- Lowered the music during cinematics and pauses, and connected it to the existing sound toggle.
+- Kept the soundtrack in the standalone HTML so it plays offline.
+
 ## 2026-12-08
 
 ### Current build on GitHub
